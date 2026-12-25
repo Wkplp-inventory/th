@@ -51,23 +51,23 @@
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-20">
     <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto py-2">
       <button data-tab="items" onclick="switchTab('items')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white whitespace-nowrap">
-        2. รายการพัสดุ
+        รายการพัสดุ
       </button>
       <button data-tab="stockin" onclick="switchTab('stockin')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        1. รับเข้า (แอดมิน)
+        รับเข้า (แอดมิน)
       </button>
       <button data-tab="stockout" onclick="switchTab('stockout')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        3. การเบิก (แอดมิน)
+        การเบิก (แอดมิน)
       </button>
       <button data-tab="summary" onclick="switchTab('summary')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        4. หน้าสรุป (แอดมิน)
+        หน้าสรุป (แอดมิน)
       </button>
     </div>
   </nav>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- 2. รายการพัสดุ -->
+    <!-- รายการพัสดุ -->
     <section id="tab-items" class="space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
         <div class="flex flex-col sm:flex-row gap-2 flex-1">
@@ -104,7 +104,7 @@
       </div>
     </section>
 
-    <!-- 1. ข้อมูลการรับเข้า (แอดมินเท่านั้น) -->
+    <!-- ข้อมูลการรับเข้า (แอดมินเท่านั้น) -->
     <section id="tab-stockin" class="hidden space-y-4">
       <div id="lock-stockin" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการรับเข้าได้
@@ -139,7 +139,7 @@
       </div>
     </section>
 
-    <!-- 3. ข้อมูลการเบิก (แอดมินเท่านั้น) -->
+    <!-- ข้อมูลการเบิก (แอดมินเท่านั้น) -->
     <section id="tab-stockout" class="hidden space-y-4">
       <div id="lock-stockout" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการเบิกได้
@@ -224,7 +224,7 @@
       </div>
     </section>
 
-    <!-- 4. หน้าสรุป (แอดมินเท่านั้น) -->
+    <!-- หน้าสรุป (แอดมินเท่านั้น) -->
     <section id="tab-summary" class="hidden space-y-4">
       <div id="lock-summary" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและจัดการหน้าสรุปได้
