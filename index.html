@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบพัสดุ - โรงเรียนพิษณุโลกปัญญานุกูล</title>
 
-  <link rel="icon" type="image/png" href="./logo.png?v=3" />
-  <link rel="apple-touch-icon" href="./logo.png?v=3" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=1" />
+  <link rel="apple-touch-icon" href="./favicon-32.png?v=1" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -124,7 +124,7 @@
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700">
-                <th class="py-3 px-4">วันที่</th>
+                <th class="py-3 px-4">วันที่ (พ.ศ.)</th>
                 <th class="py-3 px-4">ชื่อรายการ</th>
                 <th class="py-3 px-4 text-right">ยอดรับเข้า</th>
                 <th class="py-3 px-4 text-center">หน่วย</th>
@@ -176,14 +176,45 @@
           </button>
         </form>
 
+        <!-- ตัวกรองค้นหาประวัติการเบิก: ชื่อ / เดือน / ปี พ.ศ. -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-800">ค้นหาประวัติการเบิก (ชื่อ / เดือน / ปี พ.ศ.)</h3>
+            <button type="button" onclick="clearOutFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
+              ล้างตัวกรอง
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="filterOutName" list="requesterList" oninput="renderStockOut()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <select id="filterOutMonth" onchange="renderStockOut()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="">ทุกเดือน</option>
+              <option value="01">มกราคม</option>
+              <option value="02">กุมภาพันธ์</option>
+              <option value="03">มีนาคม</option>
+              <option value="04">เมษายน</option>
+              <option value="05">พฤษภาคม</option>
+              <option value="06">มิถุนายน</option>
+              <option value="07">กรกฎาคม</option>
+              <option value="08">สิงหาคม</option>
+              <option value="09">กันยายน</option>
+              <option value="10">ตุลาคม</option>
+              <option value="11">พฤศจิกายน</option>
+              <option value="12">ธันวาคม</option>
+            </select>
+            <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <p id="outFilterSummary" class="text-xs text-slate-500"></p>
+        </div>
+
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="bg-slate-100 text-slate-700">
-                <th class="py-3 px-4">วันที่</th>
+                <th class="py-3 px-4">วันที่ (พ.ศ.)</th>
                 <th class="py-3 px-4">ผู้เบิก</th>
                 <th class="py-3 px-4">รายการที่เบิก</th>
                 <th class="py-3 px-4 text-right">จำนวน</th>
+                <th class="py-3 px-4 text-center">หน่วย</th>
                 <th class="py-3 px-4">กิจกรรม / สถานที่</th>
               </tr>
             </thead>
@@ -200,10 +231,25 @@
       </div>
       <div id="panel-summary" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center justify-between">
-          <div class="flex items-center gap-2">
-            <label class="text-sm font-semibold text-slate-700">เลือกเดือน:</label>
-            <input id="summaryMonth" type="month" onchange="renderSummary()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
-            <button onclick="clearMonthFilter()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg">ดูทุกเดือน</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-sm font-semibold text-slate-700">เลือกเดือน / ปี พ.ศ.:</label>
+            <select id="summaryMonth" onchange="renderSummary()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="">ทุกเดือน</option>
+              <option value="01">มกราคม</option>
+              <option value="02">กุมภาพันธ์</option>
+              <option value="03">มีนาคม</option>
+              <option value="04">เมษายน</option>
+              <option value="05">พฤษภาคม</option>
+              <option value="06">มิถุนายน</option>
+              <option value="07">กรกฎาคม</option>
+              <option value="08">สิงหาคม</option>
+              <option value="09">กันยายน</option>
+              <option value="10">ตุลาคม</option>
+              <option value="11">พฤศจิกายน</option>
+              <option value="12">ธันวาคม</option>
+            </select>
+            <input id="summaryYearBE" oninput="renderSummary()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-40" />
+            <button onclick="clearMonthFilter()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg">ดูทุกเดือน/ปี</button>
           </div>
         </div>
 
@@ -321,6 +367,12 @@
       "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน"
     ];
 
+    const MONTH_NAMES = {
+      "01": "มกราคม", "02": "กุมภาพันธ์", "03": "มีนาคม", "04": "เมษายน",
+      "05": "พฤษภาคม", "06": "มิถุนายน", "07": "กรกฎาคม", "08": "สิงหาคม",
+      "09": "กันยายน", "10": "ตุลาคม", "11": "พฤศจิกายน", "12": "ธันวาคม"
+    };
+
     let isAdmin = false;
     let editingItemName = "";
     let charts = {};
@@ -337,10 +389,26 @@
         { date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", qty_in: 50, unit: "รีม", image_url: "./logo.png", receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
       ],
       stockOut: [
-        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" }
+        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
+        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_out: 6, unit: "ด้าม" },
+        { date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
       ],
       users: ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"]
     };
+
+    function parseDateParts(dateStr) {
+      const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      const yearNum = Number(m[1]);
+      const yearBE = yearNum >= 2400 ? yearNum : yearNum + 543;
+      return { yearCE: yearNum, yearBE, month: m[2], day: m[3] };
+    }
+
+    function formatThaiDateBE(dateStr) {
+      const p = parseDateParts(dateStr);
+      if (!p) return String(dateStr || "-");
+      return `${Number(p.day)} ${MONTH_NAMES[p.month] || p.month} ${p.yearBE}`;
+    }
 
     function sheetUrl(sheetName) {
       return `${SHEETDB_BASE}?sheet=${encodeURIComponent(sheetName)}`;
@@ -405,6 +473,11 @@
         requesters.map(r => `<option value="${escapeHtml(r)}"></option>`).join("");
     }
 
+    function getItemUnit(itemName) {
+      const found = state.items.find(i => i.item_name === itemName);
+      return found?.unit || "";
+    }
+
     function computeBalances() {
       const map = new Map();
       state.items.forEach(i => {
@@ -466,7 +539,7 @@
     function renderStockIn() {
       document.getElementById("stockInBody").innerHTML = [...state.stockIn].reverse().map(r => `
         <tr>
-          <td class="py-3 px-4">${escapeHtml(r.date)}</td>
+          <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
           <td class="py-3 px-4 font-medium">${escapeHtml(r.item_name)}</td>
           <td class="py-3 px-4 text-right text-emerald-700 font-semibold">${Number(r.qty_in || 0)}</td>
           <td class="py-3 px-4 text-center">${escapeHtml(r.unit || "")}</td>
@@ -483,16 +556,55 @@
       `).join("");
     }
 
+    function filterStockOutRows() {
+      const nameQ = (document.getElementById("filterOutName")?.value || "").trim().toLowerCase();
+      const monthQ = document.getElementById("filterOutMonth")?.value || "";
+      const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
+
+      return state.stockOut.filter(r => {
+        const matchName = !nameQ || String(r.requester || "").toLowerCase().includes(nameQ);
+        const parts = parseDateParts(r.date);
+        const matchMonth = !monthQ || (parts && parts.month === monthQ);
+        const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
+        return matchName && matchMonth && matchYear;
+      });
+    }
+
     function renderStockOut() {
-      document.getElementById("stockOutBody").innerHTML = [...state.stockOut].reverse().map(r => `
-        <tr>
-          <td class="py-3 px-4">${escapeHtml(r.date)}</td>
-          <td class="py-3 px-4 font-medium">${escapeHtml(r.requester)}</td>
-          <td class="py-3 px-4">${escapeHtml(r.item_name)}</td>
-          <td class="py-3 px-4 text-right text-rose-700 font-semibold">${Number(r.qty_out || 0)}</td>
-          <td class="py-3 px-4">${escapeHtml(r.activity_location)}</td>
-        </tr>
-      `).join("");
+      const filtered = filterStockOutRows();
+      const totalQty = filtered.reduce((sum, r) => sum + Number(r.qty_out || 0), 0);
+
+      const summaryEl = document.getElementById("outFilterSummary");
+      if (summaryEl) {
+        summaryEl.textContent = `พบ ${filtered.length} รายการ (รวมยอดเบิก ${totalQty} หน่วย)`;
+      }
+
+      const tbody = document.getElementById("stockOutBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">ไม่พบข้อมูลการเบิกตามเงื่อนไขที่ค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = [...filtered].reverse().map(r => {
+        const unit = r.unit || getItemUnit(r.item_name) || "-";
+        return `
+          <tr>
+            <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
+            <td class="py-3 px-4 font-medium">${escapeHtml(r.requester)}</td>
+            <td class="py-3 px-4">${escapeHtml(r.item_name)}</td>
+            <td class="py-3 px-4 text-right text-rose-700 font-semibold">${Number(r.qty_out || 0)}</td>
+            <td class="py-3 px-4 text-center text-slate-600">${escapeHtml(unit)}</td>
+            <td class="py-3 px-4">${escapeHtml(r.activity_location)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function clearOutFilters() {
+      document.getElementById("filterOutName").value = "";
+      document.getElementById("filterOutMonth").value = "";
+      document.getElementById("filterOutYearBE").value = "";
+      renderStockOut();
     }
 
     // Signature Canvas helpers
@@ -565,11 +677,22 @@
       const div = document.createElement("div");
       div.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 out-row";
       div.innerHTML = `
-        <input list="itemNameList" type="text" placeholder="รายการที่เบิก" class="sm:col-span-7 border border-slate-300 rounded-lg px-3 py-2 text-sm out-item" required />
-        <input type="number" min="1" placeholder="จำนวน" class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm out-qty" required />
+        <input list="itemNameList" type="text" placeholder="รายการที่เบิก" oninput="syncOutRowUnit(this)" onchange="syncOutRowUnit(this)" class="sm:col-span-5 border border-slate-300 rounded-lg px-3 py-2 text-sm out-item" required />
+        <input type="number" min="1" placeholder="จำนวน" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm out-qty" required />
+        <input type="text" placeholder="หน่วย" class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm out-unit" required />
         <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-2 bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 rounded-lg text-sm py-2">ลบ</button>
       `;
       container.appendChild(div);
+    }
+
+    function syncOutRowUnit(inputEl) {
+      const row = inputEl.closest(".out-row");
+      if (!row) return;
+      const unitInput = row.querySelector(".out-unit");
+      const matched = getItemUnit(inputEl.value.trim());
+      if (matched && !unitInput.dataset.manual) {
+        unitInput.value = matched;
+      }
     }
 
     async function submitStockIn(e) {
@@ -625,15 +748,19 @@
       const activity_location = document.getElementById("outPlace").value.trim();
       const batch_id = "OUT-" + Date.now();
 
-      const rows = [...document.querySelectorAll(".out-row")].map(el => ({
-        batch_id,
-        date,
-        requester,
-        activity_location,
-        item_name: el.querySelector(".out-item").value.trim(),
-        qty_out: Number(el.querySelector(".out-qty").value),
-        unit: ""
-      })).filter(r => r.item_name && r.qty_out > 0);
+      const rows = [...document.querySelectorAll(".out-row")].map(el => {
+        const item_name = el.querySelector(".out-item").value.trim();
+        const unit = el.querySelector(".out-unit").value.trim() || getItemUnit(item_name);
+        return {
+          batch_id,
+          date,
+          requester,
+          activity_location,
+          item_name,
+          qty_out: Number(el.querySelector(".out-qty").value),
+          unit
+        };
+      }).filter(r => r.item_name && r.qty_out > 0);
 
       if (!rows.length) return alert("กรุณาเพิ่มรายการที่เบิกอย่างน้อย 1 รายการ");
 
@@ -680,10 +807,15 @@
     }
 
     function renderSummary() {
-      const month = document.getElementById("summaryMonth").value;
-      const filtered = month
-        ? state.stockOut.filter(r => String(r.date || "").startsWith(month))
-        : state.stockOut;
+      const monthQ = document.getElementById("summaryMonth").value;
+      const yearBEQ = (document.getElementById("summaryYearBE").value || "").trim();
+
+      const filtered = state.stockOut.filter(r => {
+        const parts = parseDateParts(r.date);
+        const matchMonth = !monthQ || (parts && parts.month === monthQ);
+        const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
+        return matchMonth && matchYear;
+      });
 
       const catMap = new Map(CATEGORIES.map(c => [c, 0]));
       const itemMap = new Map();
@@ -724,6 +856,7 @@
 
     function clearMonthFilter() {
       document.getElementById("summaryMonth").value = "";
+      document.getElementById("summaryYearBE").value = "";
       renderSummary();
     }
 
