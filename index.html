@@ -34,17 +34,17 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap justify-center">
-        <button onclick="switchTab('home')" class="text-xs bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg font-semibold">
+      <div class="flex items-center gap-2.5 flex-wrap justify-center">
+        <button onclick="switchTab('home')" class="text-sm sm:text-base bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg font-semibold">
           หน้าแรก
         </button>
-        <span id="roleBadge" class="text-xs bg-slate-200 text-slate-800 px-3 py-1 rounded-full font-semibold">
+        <span id="roleBadge" class="text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold">
           โหมดผู้ดูทั่วไป
         </span>
-        <button id="adminBtn" onclick="toggleAdminModal()" class="text-xs bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-lg font-semibold">
+        <button id="adminBtn" onclick="toggleAdminModal()" class="text-sm sm:text-base bg-amber-400 hover:bg-amber-300 text-amber-950 px-4 py-2 rounded-lg font-semibold">
           เข้าสู่ระบบแอดมิน
         </button>
-        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-xs bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg font-semibold">
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-sm sm:text-base bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg font-semibold">
           ออกจากระบบ
         </button>
       </div>
@@ -1203,8 +1203,8 @@
     function applyRoleUI() {
       document.getElementById("roleBadge").textContent = isAdmin ? "โหมดแอดมิน" : "โหมดผู้ดูทั่วไป";
       document.getElementById("roleBadge").className = isAdmin
-        ? "text-xs bg-emerald-400 text-emerald-950 px-3 py-1 rounded-full font-semibold"
-        : "text-xs bg-slate-200 text-slate-800 px-3 py-1 rounded-full font-semibold";
+        ? "text-sm sm:text-base bg-emerald-400 text-emerald-950 px-4 py-1.5 rounded-full font-semibold"
+        : "text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold";
       document.getElementById("adminBtn").classList.toggle("hidden", isAdmin);
       document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
 
