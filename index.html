@@ -20,7 +20,7 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
   <!-- Header -->
-  <header class="bg-blue-700 text-white shadow-md">
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-20">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
       <div class="flex items-center gap-3">
         <img
@@ -51,31 +51,10 @@
     </div>
   </header>
 
-  <!-- Navigation Tabs -->
-  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto py-2">
-      <button data-tab="home" onclick="switchTab('home')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white whitespace-nowrap">
-        หน้าแรก
-      </button>
-      <button data-tab="items" onclick="switchTab('items')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        รายการพัสดุ
-      </button>
-      <button data-tab="stockin" onclick="switchTab('stockin')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        รับเข้า (แอดมิน)
-      </button>
-      <button data-tab="stockout" onclick="switchTab('stockout')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        การเบิก (แอดมิน)
-      </button>
-      <button data-tab="summary" onclick="switchTab('summary')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-        หน้าสรุป (แอดมิน)
-      </button>
-    </div>
-  </nav>
-
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
     <!-- หน้าแรก: 4 ไอคอนตรงกลาง -->
-    <section id="tab-home" class="min-h-[62vh] flex items-center justify-center py-6">
+    <section id="tab-home" class="min-h-[68vh] flex items-center justify-center py-6">
       <div class="w-full max-w-3xl mx-auto space-y-6">
         <div class="text-center space-y-1">
           <h2 class="text-2xl font-bold text-slate-800">ระบบจัดการพัสดุวิชาการ</h2>
@@ -104,11 +83,11 @@
           >
             <img
               src="./icon-stockin.png?v=1"
-              alt="รับเข้า (แอดมิน)"
+              alt="รับเข้า"
               class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition"
               onerror="this.src='./logo.png'"
             />
-            <span class="text-base sm:text-lg font-bold text-slate-800">รับเข้า (แอดมิน)</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800">รับเข้า</span>
           </button>
 
           <button
@@ -118,11 +97,11 @@
           >
             <img
               src="./icon-stockout.png?v=1"
-              alt="การเบิก (แอดมิน)"
+              alt="การเบิก"
               class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition"
               onerror="this.src='./logo.png'"
             />
-            <span class="text-base sm:text-lg font-bold text-slate-800">การเบิก (แอดมิน)</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800">การเบิก</span>
           </button>
 
           <button
@@ -132,11 +111,11 @@
           >
             <img
               src="./icon-summary.png?v=1"
-              alt="หน้าสรุป (แอดมิน)"
+              alt="หน้าสรุป"
               class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition"
               onerror="this.src='./logo.png'"
             />
-            <span class="text-base sm:text-lg font-bold text-slate-800">หน้าสรุป (แอดมิน)</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800">หน้าสรุป</span>
           </button>
         </div>
       </div>
@@ -188,7 +167,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-lg font-bold text-slate-800">ประวัติการรับเข้า</h2>
-            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพร้อมลายเซ็นผู้รับเข้า</p>
+            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพร้อมลายเซ็นผู้รับเข้า (แก้ไข/ลบได้เฉพาะแอดมิน)</p>
           </div>
           <button onclick="openStockInModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
             + บันทึกรับเข้า
@@ -206,6 +185,7 @@
                 <th class="py-3 px-4">รูปภาพ</th>
                 <th class="py-3 px-4">ผู้รับเข้า</th>
                 <th class="py-3 px-4">ลายเซ็น</th>
+                <th id="stockInActionHeader" class="py-3 px-4 text-center hidden">จัดการ</th>
               </tr>
             </thead>
             <tbody id="stockInBody" class="divide-y divide-slate-100"></tbody>
@@ -291,6 +271,7 @@
                 <th class="py-3 px-4 text-right">จำนวน</th>
                 <th class="py-3 px-4 text-center">หน่วย</th>
                 <th class="py-3 px-4">กิจกรรม / สถานที่</th>
+                <th id="stockOutActionHeader" class="py-3 px-4 text-center hidden">จัดการ</th>
               </tr>
             </thead>
             <tbody id="stockOutBody" class="divide-y divide-slate-100"></tbody>
@@ -403,6 +384,90 @@
     </div>
   </div>
 
+  <!-- Edit Stock-In Modal (แอดมินเท่านั้น) -->
+  <div id="editStockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
+      <div class="bg-amber-600 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold">แก้ไขข้อมูลการรับเข้า (แอดมิน)</h3>
+        <button type="button" onclick="closeEditStockInModal()" class="text-white/90 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="saveEditStockIn(event)" class="p-6 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">วันที่</label>
+            <input id="editInDate" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">หน่วย</label>
+            <input id="editInUnit" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-slate-600 mb-1">ชื่อรายการ</label>
+            <input id="editInName" list="itemNameList" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label>
+            <input id="editInQty" type="number" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ผู้รับเข้า</label>
+            <input id="editInReceiver" list="requesterList" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-slate-600 mb-1">ลิงก์รูปภาพ</label>
+            <input id="editInImage" type="url" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditStockInModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Stock-Out Modal (แอดมินเท่านั้น) -->
+  <div id="editStockOutModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
+      <div class="bg-amber-600 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold">แก้ไขข้อมูลการเบิก (แอดมิน)</h3>
+        <button type="button" onclick="closeEditStockOutModal()" class="text-white/90 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="saveEditStockOut(event)" class="p-6 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">วันที่เบิก</label>
+            <input id="editOutDate" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ผู้เบิก</label>
+            <input id="editOutRequester" list="requesterList" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-slate-600 mb-1">รายการที่เบิก</label>
+            <input id="editOutName" list="itemNameList" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">จำนวน</label>
+            <input id="editOutQty" type="number" min="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">หน่วย</label>
+            <input id="editOutUnit" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-slate-600 mb-1">กิจกรรม / สถานที่</label>
+            <input id="editOutPlace" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditStockOutModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Datalists -->
   <datalist id="itemNameList"></datalist>
   <datalist id="requesterList"></datalist>
@@ -450,6 +515,8 @@
 
     let isAdmin = false;
     let editingItemName = "";
+    let editingStockInIndex = -1;
+    let editingStockOutIndex = -1;
     let charts = {};
     let isDrawing = false;
     let hasSignature = false;
@@ -461,12 +528,12 @@
         { item_name: "กระดาษโปสเตอร์สี", category: "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน", unit: "แผ่น", note_red: "รอเบิกงบเพิ่ม", image_url: "./logo.png" }
       ],
       stockIn: [
-        { date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", qty_in: 50, unit: "รีม", image_url: "./logo.png", receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
+        { in_id: "IN-SEED-1", date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", qty_in: 50, unit: "รีม", image_url: "./logo.png", receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
       ],
       stockOut: [
-        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
-        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_out: 6, unit: "ด้าม" },
-        { date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
+        { batch_id: "OUT-SEED-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
+        { batch_id: "OUT-SEED-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_out: 6, unit: "ด้าม" },
+        { batch_id: "OUT-SEED-2", date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
       ],
       users: ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"]
     };
@@ -612,7 +679,17 @@
     }
 
     function renderStockIn() {
-      document.getElementById("stockInBody").innerHTML = [...state.stockIn].reverse().map(r => `
+      document.getElementById("stockInActionHeader").classList.toggle("hidden", !isAdmin);
+      const colSpan = isAdmin ? 8 : 7;
+
+      const list = state.stockIn.map((row, idx) => ({ row, idx })).reverse();
+      if (!list.length) {
+        document.getElementById("stockInBody").innerHTML =
+          `<tr><td colspan="${colSpan}" class="py-6 px-4 text-center text-slate-400">ยังไม่มีข้อมูลการรับเข้า</td></tr>`;
+        return;
+      }
+
+      document.getElementById("stockInBody").innerHTML = list.map(({ row: r, idx }) => `
         <tr>
           <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
           <td class="py-3 px-4 font-medium">${escapeHtml(r.item_name)}</td>
@@ -627,6 +704,10 @@
               ? `<img src="${escapeAttr(r.signature_data)}" alt="ลายเซ็นผู้รับเข้า" class="h-10 max-w-[120px] object-contain border border-slate-200 rounded bg-white px-1" />`
               : `<span class="text-slate-400 text-xs">-</span>`}
           </td>
+          ${isAdmin ? `<td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+            <button type="button" onclick="openEditStockInModal(${idx})" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg font-semibold">แก้ไข</button>
+            <button type="button" onclick="deleteStockIn(${idx})" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-semibold">ลบ</button>
+          </td>` : ""}
         </tr>
       `).join("");
     }
@@ -636,18 +717,23 @@
       const monthQ = document.getElementById("filterOutMonth")?.value || "";
       const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
 
-      return state.stockOut.filter(r => {
-        const matchName = !nameQ || String(r.requester || "").toLowerCase().includes(nameQ);
-        const parts = parseDateParts(r.date);
-        const matchMonth = !monthQ || (parts && parts.month === monthQ);
-        const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
-        return matchName && matchMonth && matchYear;
-      });
+      return state.stockOut
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row: r }) => {
+          const matchName = !nameQ || String(r.requester || "").toLowerCase().includes(nameQ);
+          const parts = parseDateParts(r.date);
+          const matchMonth = !monthQ || (parts && parts.month === monthQ);
+          const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
+          return matchName && matchMonth && matchYear;
+        });
     }
 
     function renderStockOut() {
+      document.getElementById("stockOutActionHeader").classList.toggle("hidden", !isAdmin);
+      const colSpan = isAdmin ? 7 : 6;
+
       const filtered = filterStockOutRows();
-      const totalQty = filtered.reduce((sum, r) => sum + Number(r.qty_out || 0), 0);
+      const totalQty = filtered.reduce((sum, { row: r }) => sum + Number(r.qty_out || 0), 0);
 
       const summaryEl = document.getElementById("outFilterSummary");
       if (summaryEl) {
@@ -656,11 +742,11 @@
 
       const tbody = document.getElementById("stockOutBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">ไม่พบข้อมูลการเบิกตามเงื่อนไขที่ค้นหา</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-6 px-4 text-center text-slate-400">ไม่พบข้อมูลการเบิกตามเงื่อนไขที่ค้นหา</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = [...filtered].reverse().map(r => {
+      tbody.innerHTML = [...filtered].reverse().map(({ row: r, idx }) => {
         const unit = r.unit || getItemUnit(r.item_name) || "-";
         return `
           <tr>
@@ -670,6 +756,10 @@
             <td class="py-3 px-4 text-right text-rose-700 font-semibold">${Number(r.qty_out || 0)}</td>
             <td class="py-3 px-4 text-center text-slate-600">${escapeHtml(unit)}</td>
             <td class="py-3 px-4">${escapeHtml(r.activity_location)}</td>
+            ${isAdmin ? `<td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="openEditStockOutModal(${idx})" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg font-semibold">แก้ไข</button>
+              <button type="button" onclick="deleteStockOut(${idx})" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg font-semibold">ลบ</button>
+            </td>` : ""}
           </tr>
         `;
       }).join("");
@@ -680,6 +770,146 @@
       document.getElementById("filterOutMonth").value = "";
       document.getElementById("filterOutYearBE").value = "";
       renderStockOut();
+    }
+
+    // แก้ไข / ลบ การรับเข้า (แอดมินเท่านั้น)
+    function openEditStockInModal(idx) {
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const r = state.stockIn[idx];
+      if (!r) return;
+      editingStockInIndex = idx;
+      document.getElementById("editInDate").value = String(r.date || "").slice(0, 10);
+      document.getElementById("editInUnit").value = r.unit || "";
+      document.getElementById("editInName").value = r.item_name || "";
+      document.getElementById("editInQty").value = Number(r.qty_in || 1);
+      document.getElementById("editInReceiver").value = r.receiver_name || "";
+      document.getElementById("editInImage").value = r.image_url || "";
+      document.getElementById("editStockInModal").classList.remove("hidden");
+    }
+
+    function closeEditStockInModal() {
+      editingStockInIndex = -1;
+      document.getElementById("editStockInModal").classList.add("hidden");
+    }
+
+    async function saveEditStockIn(e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const oldRow = state.stockIn[editingStockInIndex];
+      if (!oldRow) return;
+
+      const updated = {
+        ...oldRow,
+        date: document.getElementById("editInDate").value,
+        unit: document.getElementById("editInUnit").value.trim(),
+        item_name: document.getElementById("editInName").value.trim(),
+        qty_in: Number(document.getElementById("editInQty").value),
+        receiver_name: document.getElementById("editInReceiver").value.trim(),
+        image_url: document.getElementById("editInImage").value.trim() || "./logo.png"
+      };
+
+      state.stockIn[editingStockInIndex] = updated;
+      if (SHEETDB_BASE && oldRow.in_id) {
+        await fetch(`${SHEETDB_BASE}/in_id/${encodeURIComponent(oldRow.in_id)}?sheet=Stock_In`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: updated })
+        });
+      }
+
+      closeEditStockInModal();
+      populateDatalists();
+      renderItems();
+      renderStockIn();
+      alert("แก้ไขข้อมูลการรับเข้าเรียบร้อยแล้ว");
+    }
+
+    async function deleteStockIn(idx) {
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const row = state.stockIn[idx];
+      if (!row) return;
+      if (!confirm(`ยืนยันลบรายการรับเข้า "${row.item_name}" (${Number(row.qty_in || 0)} ${row.unit || ""})?`)) return;
+
+      state.stockIn.splice(idx, 1);
+      if (SHEETDB_BASE && row.in_id) {
+        await fetch(`${SHEETDB_BASE}/in_id/${encodeURIComponent(row.in_id)}?sheet=Stock_In`, {
+          method: "DELETE"
+        });
+      }
+
+      renderItems();
+      renderStockIn();
+    }
+
+    // แก้ไข / ลบ การเบิก (แอดมินเท่านั้น)
+    function openEditStockOutModal(idx) {
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const r = state.stockOut[idx];
+      if (!r) return;
+      editingStockOutIndex = idx;
+      document.getElementById("editOutDate").value = String(r.date || "").slice(0, 10);
+      document.getElementById("editOutRequester").value = r.requester || "";
+      document.getElementById("editOutName").value = r.item_name || "";
+      document.getElementById("editOutQty").value = Number(r.qty_out || 1);
+      document.getElementById("editOutUnit").value = r.unit || getItemUnit(r.item_name) || "";
+      document.getElementById("editOutPlace").value = r.activity_location || "";
+      document.getElementById("editStockOutModal").classList.remove("hidden");
+    }
+
+    function closeEditStockOutModal() {
+      editingStockOutIndex = -1;
+      document.getElementById("editStockOutModal").classList.add("hidden");
+    }
+
+    async function saveEditStockOut(e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const oldRow = state.stockOut[editingStockOutIndex];
+      if (!oldRow) return;
+
+      const updated = {
+        ...oldRow,
+        date: document.getElementById("editOutDate").value,
+        requester: document.getElementById("editOutRequester").value.trim(),
+        item_name: document.getElementById("editOutName").value.trim(),
+        qty_out: Number(document.getElementById("editOutQty").value),
+        unit: document.getElementById("editOutUnit").value.trim(),
+        activity_location: document.getElementById("editOutPlace").value.trim()
+      };
+
+      state.stockOut[editingStockOutIndex] = updated;
+      if (SHEETDB_BASE && oldRow.batch_id) {
+        await fetch(`${SHEETDB_BASE}/batch_id/${encodeURIComponent(oldRow.batch_id)}?sheet=Stock_Out`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: updated })
+        });
+      }
+
+      closeEditStockOutModal();
+      populateDatalists();
+      renderItems();
+      renderStockOut();
+      renderSummary();
+      alert("แก้ไขข้อมูลการเบิกเรียบร้อยแล้ว");
+    }
+
+    async function deleteStockOut(idx) {
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const row = state.stockOut[idx];
+      if (!row) return;
+      if (!confirm(`ยืนยันลบรายการเบิก "${row.item_name}" ของ ${row.requester}?`)) return;
+
+      state.stockOut.splice(idx, 1);
+      if (SHEETDB_BASE && row.batch_id) {
+        await fetch(`${SHEETDB_BASE}/batch_id/${encodeURIComponent(row.batch_id)}?sheet=Stock_Out`, {
+          method: "DELETE"
+        });
+      }
+
+      renderItems();
+      renderStockOut();
+      renderSummary();
     }
 
     function initSignatureCanvas() {
@@ -822,11 +1052,11 @@
       const activity_location = document.getElementById("outPlace").value.trim();
       const batch_id = "OUT-" + Date.now();
 
-      const rows = [...document.querySelectorAll(".out-row")].map(el => {
+      const rows = [...document.querySelectorAll(".out-row")].map((el, i) => {
         const item_name = el.querySelector(".out-item").value.trim();
         const unit = el.querySelector(".out-unit").value.trim() || getItemUnit(item_name);
         return {
-          batch_id,
+          batch_id: `${batch_id}-${i + 1}`,
           date,
           requester,
           activity_location,
@@ -865,6 +1095,7 @@
     }
 
     async function saveNote() {
+      if (!isAdmin) return;
       const val = document.getElementById("noteInput").value.trim();
       const item = state.items.find(i => i.item_name === editingItemName);
       if (item) item.note_red = val;
@@ -938,11 +1169,6 @@
       ["home", "items", "stockin", "stockout", "summary"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
       });
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap " +
-          (active ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100");
-      });
       if (tab === "summary" && isAdmin) renderSummary();
     }
 
@@ -968,6 +1194,8 @@
     function logoutAdmin() {
       isAdmin = false;
       sessionStorage.removeItem("acad_admin");
+      closeEditStockInModal();
+      closeEditStockOutModal();
       switchTab("home");
       applyRoleUI();
     }
@@ -986,6 +1214,8 @@
       });
 
       renderItems();
+      renderStockIn();
+      renderStockOut();
       if (isAdmin) renderSummary();
     }
 
