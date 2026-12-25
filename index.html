@@ -197,4 +197,459 @@
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและจัดการหน้าสรุปได้
       </div>
       <div id="panel-summary" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center justify-
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-semibold text-slate-700">เลือกเดือน:</label>
+            <input id="summaryMonth" type="month" onchange="renderSummary()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+            <button onclick="clearMonthFilter()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg">ดูทุกเดือน</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-700 mb-3">สัดส่วนการเบิกตามหมวดหมู่ (กราฟวงกลม)</h3>
+            <canvas id="pieChart"></canvas>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-700 mb-3">อันดับรายการที่ถูกเบิกมากที่สุด (กราฟแท่ง)</h3>
+            <canvas id="topItemsChart"></canvas>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 lg:col-span-2">
+            <h3 class="font-bold text-slate-700 mb-3">สรุปยอดเบิกตามรายชื่อผู้เบิก (กราฟแท่ง)</h3>
+            <canvas id="requesterChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Datalists -->
+  <datalist id="itemNameList"></datalist>
+  <datalist id="requesterList"></datalist>
+
+  <!-- Admin Login Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-800">เข้าสู่ระบบแอดมิน</h3>
+      <input id="adminPass" type="password" placeholder="รหัสผ่านแอดมิน" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="toggleAdminModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+        <button onclick="loginAdmin()" class="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white font-semibold">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div id="noteModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-800">แก้ไขหมายเหตุสีแดง</h3>
+      <p id="noteItemTitle" class="text-sm text-slate-500"></p>
+      <textarea id="noteInput" rows="3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeNoteModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+        <button onclick="saveNote()" class="px-4 py-2 text-sm rounded-lg bg-rose-600 text-white font-semibold">บันทึกหมายเหตุ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ตั้งค่า SheetDB URL ของคุณ (ถ้าปล่อยว่างจะใช้ข้อมูลตัวอย่าง)
+    const SHEETDB_BASE = ""; // เช่น "https://sheetdb.io/api/v1/xxxxxxxxxxxxx"
+    const ADMIN_PASSCODE = "WK_plp";
+
+    const CATEGORIES = [
+      "พัสดุวิชาการ",
+      "พัสดุในชั้นเรียน",
+      "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน"
+    ];
+
+    let isAdmin = false;
+    let editingItemName = "";
+    let charts = {};
+
+    let state = {
+      items: [
+        { item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", unit: "รีม", note_red: "เหลือเฉพาะล็อตสุดท้าย", image_url: "./logo.png" },
+        { item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", unit: "ด้าม", note_red: "", image_url: "./logo.png" },
+        { item_name: "กระดาษโปสเตอร์สี", category: "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน", unit: "แผ่น", note_red: "รอเบิกงบเพิ่ม", image_url: "./logo.png" }
+      ],
+      stockIn: [
+        { date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", qty_in: 50, unit: "รีม", image_url: "./logo.png" },
+        { date: "2026-12-01", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_in: 40, unit: "ด้าม", image_url: "./logo.png" },
+        { date: "2026-12-01", item_name: "กระดาษโปสเตอร์สี", qty_in: 30, unit: "แผ่น", image_url: "./logo.png" }
+      ],
+      stockOut: [
+        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
+        { date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_out: 6, unit: "ด้าม" },
+        { date: "2026-12-12", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
+      ],
+      users: ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"]
+    };
+
+    function sheetUrl(sheetName) {
+      return `${SHEETDB_BASE}?sheet=${encodeURIComponent(sheetName)}`;
+    }
+
+    async function fetchSheet(sheetName, fallback) {
+      if (!SHEETDB_BASE) return fallback;
+      const res = await fetch(sheetUrl(sheetName));
+      if (!res.ok) throw new Error(`โหลดแท็บ ${sheetName} ไม่สำเร็จ`);
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows : fallback;
+    }
+
+    async function postRows(sheetName, rows) {
+      if (!SHEETDB_BASE) return;
+      const res = await fetch(sheetUrl(sheetName), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: rows })
+      });
+      if (!res.ok) throw new Error(`บันทึกลง ${sheetName} ไม่สำเร็จ`);
+    }
+
+    async function refreshAll() {
+      try {
+        const [items, stockIn, stockOut, users] = await Promise.all([
+          fetchSheet("Items", state.items),
+          fetchSheet("Stock_In", state.stockIn),
+          fetchSheet("Stock_Out", state.stockOut),
+          fetchSheet("Users", state.users.map(r => ({ requester: r })))
+        ]);
+        state.items = items;
+        state.stockIn = stockIn;
+        state.stockOut = stockOut;
+        state.users = [...new Set(users.map(u => u.requester).filter(Boolean))];
+      } catch (e) {
+        console.warn(e.message);
+      }
+      populateDatalists();
+      renderItems();
+      renderStockIn();
+      renderStockOut();
+      if (isAdmin) renderSummary();
+    }
+
+    function populateDatalists() {
+      const itemNames = [...new Set([
+        ...state.items.map(i => i.item_name),
+        ...state.stockIn.map(i => i.item_name)
+      ].filter(Boolean))];
+
+      document.getElementById("itemNameList").innerHTML =
+        itemNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+
+      const requesters = [...new Set([
+        ...state.users,
+        ...state.stockOut.map(o => o.requester)
+      ].filter(Boolean))];
+
+      document.getElementById("requesterList").innerHTML =
+        requesters.map(r => `<option value="${escapeHtml(r)}"></option>`).join("");
+    }
+
+    function computeBalances() {
+      const map = new Map();
+      state.items.forEach(i => {
+        if (!i.item_name) return;
+        map.set(i.item_name, {
+          item_name: i.item_name,
+          category: CATEGORIES.includes(i.category) ? i.category : "พัสดุวิชาการ",
+          unit: i.unit || "",
+          note_red: i.note_red || "",
+          image_url: i.image_url || "./logo.png",
+          inQty: 0,
+          outQty: 0
+        });
+      });
+
+      state.stockIn.forEach(r => {
+        const entry = map.get(r.item_name);
+        if (entry) entry.inQty += Number(r.qty_in || 0);
+      });
+
+      state.stockOut.forEach(r => {
+        const entry = map.get(r.item_name);
+        if (entry) entry.outQty += Number(r.qty_out || 0);
+      });
+
+      return [...map.values()].map(x => ({ ...x, balance: x.inQty - x.outQty }));
+    }
+
+    function renderItems() {
+      const q = document.getElementById("searchItem").value.trim().toLowerCase();
+      const cat = document.getElementById("filterCategory").value;
+      const rows = computeBalances().filter(item => {
+        const matchCat = cat === "ALL" || item.category === cat;
+        const matchText = !q ||
+          item.item_name.toLowerCase().includes(q) ||
+          item.note_red.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      document.getElementById("itemActionHeader").classList.toggle("hidden", !isAdmin);
+
+      document.getElementById("itemsBody").innerHTML = rows.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4">
+            <img src="${escapeAttr(item.image_url || './logo.png')}" alt="" class="w-12 h-12 object-cover rounded-lg border border-slate-200" onerror="this.src='./logo.png'" />
+          </td>
+          <td class="py-3 px-4 font-semibold">${escapeHtml(item.item_name)}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-blue-50 text-blue-700">${escapeHtml(item.category)}</span></td>
+          <td class="py-3 px-4 text-right font-bold">${item.balance}</td>
+          <td class="py-3 px-4 text-center text-slate-500">${escapeHtml(item.unit)}</td>
+          <td class="py-3 px-4 text-rose-600 font-semibold">${escapeHtml(item.note_red || "-")}</td>
+          ${isAdmin ? `<td class="py-3 px-4 text-center">
+            <button onclick="openNoteModal('${escapeAttr(item.item_name)}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg">แก้หมายเหตุ</button>
+          </td>` : ""}
+        </tr>
+      `).join("");
+    }
+
+    function renderStockIn() {
+      document.getElementById("stockInBody").innerHTML = [...state.stockIn].reverse().map(r => `
+        <tr>
+          <td class="py-3 px-4">${escapeHtml(r.date)}</td>
+          <td class="py-3 px-4 font-medium">${escapeHtml(r.item_name)}</td>
+          <td class="py-3 px-4 text-right text-emerald-700 font-semibold">${Number(r.qty_in || 0)}</td>
+          <td class="py-3 px-4 text-center">${escapeHtml(r.unit || "")}</td>
+          <td class="py-3 px-4">
+            <img src="${escapeAttr(r.image_url || './logo.png')}" alt="" class="w-10 h-10 object-cover rounded border" onerror="this.src='./logo.png'" />
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderStockOut() {
+      document.getElementById("stockOutBody").innerHTML = [...state.stockOut].reverse().map(r => `
+        <tr>
+          <td class="py-3 px-4">${escapeHtml(r.date)}</td>
+          <td class="py-3 px-4 font-medium">${escapeHtml(r.requester)}</td>
+          <td class="py-3 px-4">${escapeHtml(r.item_name)}</td>
+          <td class="py-3 px-4 text-right text-rose-700 font-semibold">${Number(r.qty_out || 0)}</td>
+          <td class="py-3 px-4">${escapeHtml(r.activity_location)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function addOutRow() {
+      const container = document.getElementById("outRows");
+      const div = document.createElement("div");
+      div.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 out-row";
+      div.innerHTML = `
+        <input list="itemNameList" type="text" placeholder="รายการที่เบิก" class="sm:col-span-7 border border-slate-300 rounded-lg px-3 py-2 text-sm out-item" required />
+        <input type="number" min="1" placeholder="จำนวน" class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm out-qty" required />
+        <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-2 bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 rounded-lg text-sm py-2">ลบ</button>
+      `;
+      container.appendChild(div);
+    }
+
+    async function submitStockIn(e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("แอดมินเท่านั้น");
+
+      const row = {
+        in_id: "IN-" + Date.now(),
+        date: document.getElementById("inDate").value,
+        item_name: document.getElementById("inName").value.trim(),
+        qty_in: Number(document.getElementById("inQty").value),
+        unit: document.getElementById("inUnit").value.trim(),
+        image_url: document.getElementById("inImage").value.trim() || "./logo.png"
+      };
+
+      state.stockIn.push(row);
+      if (!state.items.some(i => i.item_name === row.item_name)) {
+        state.items.push({
+          item_name: row.item_name,
+          category: "พัสดุวิชาการ",
+          unit: row.unit,
+          note_red: "",
+          image_url: row.image_url
+        });
+        await postRows("Items", [state.items[state.items.length - 1]]);
+      }
+      await postRows("Stock_In", [row]);
+
+      e.target.reset();
+      document.getElementById("inDate").valueAsDate = new Date();
+      await refreshAll();
+      alert("บันทึกรับเข้าเรียบร้อยแล้ว");
+    }
+
+    async function submitStockOut(e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("แอดมินเท่านั้น");
+
+      const requester = document.getElementById("outRequester").value.trim();
+      const date = document.getElementById("outDate").value;
+      const activity_location = document.getElementById("outPlace").value.trim();
+      const batch_id = "OUT-" + Date.now();
+
+      const rows = [...document.querySelectorAll(".out-row")].map(el => ({
+        batch_id,
+        date,
+        requester,
+        activity_location,
+        item_name: el.querySelector(".out-item").value.trim(),
+        qty_out: Number(el.querySelector(".out-qty").value),
+        unit: ""
+      })).filter(r => r.item_name && r.qty_out > 0);
+
+      if (!rows.length) return alert("กรุณาเพิ่มรายการที่เบิกอย่างน้อย 1 รายการ");
+
+      state.stockOut.push(...rows);
+      if (!state.users.includes(requester)) {
+        state.users.push(requester);
+        await postRows("Users", [{ requester }]);
+      }
+      await postRows("Stock_Out", rows);
+
+      document.getElementById("outRows").innerHTML = "";
+      addOutRow();
+      await refreshAll();
+      alert("บันทึกการเบิกเรียบร้อยแล้ว");
+    }
+
+    function openNoteModal(itemName) {
+      if (!isAdmin) return;
+      editingItemName = itemName;
+      const item = state.items.find(i => i.item_name === itemName);
+      document.getElementById("noteItemTitle").textContent = itemName;
+      document.getElementById("noteInput").value = item?.note_red || "";
+      document.getElementById("noteModal").classList.remove("hidden");
+    }
+
+    function closeNoteModal() {
+      document.getElementById("noteModal").classList.add("hidden");
+    }
+
+    async function saveNote() {
+      const val = document.getElementById("noteInput").value.trim();
+      const item = state.items.find(i => i.item_name === editingItemName);
+      if (item) item.note_red = val;
+
+      if (SHEETDB_BASE) {
+        await fetch(`${SHEETDB_BASE}/item_name/${encodeURIComponent(editingItemName)}?sheet=Items`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: { note_red: val } })
+        });
+      }
+      closeNoteModal();
+      renderItems();
+    }
+
+    function renderSummary() {
+      const month = document.getElementById("summaryMonth").value;
+      const filtered = month
+        ? state.stockOut.filter(r => String(r.date || "").startsWith(month))
+        : state.stockOut;
+
+      const catMap = new Map(CATEGORIES.map(c => [c, 0]));
+      const itemMap = new Map();
+      const reqMap = new Map();
+      const itemCat = new Map(state.items.map(i => [i.item_name, i.category]));
+
+      filtered.forEach(r => {
+        const qty = Number(r.qty_out || 0);
+        const c = itemCat.get(r.item_name) || "พัสดุวิชาการ";
+        catMap.set(c, (catMap.get(c) || 0) + qty);
+        itemMap.set(r.item_name, (itemMap.get(r.item_name) || 0) + qty);
+        reqMap.set(r.requester, (reqMap.get(r.requester) || 0) + qty);
+      });
+
+      const topItems = [...itemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const topReqs = [...reqMap.entries()].sort((a, b) => b[1] - a[1]);
+
+      drawChart("pie", "pieChart", "pie", CATEGORIES, CATEGORIES.map(c => catMap.get(c) || 0));
+      drawChart("topItems", "topItemsChart", "bar", topItems.map(x => x[0]), topItems.map(x => x[1]));
+      drawChart("requester", "requesterChart", "bar", topReqs.map(x => x[0]), topReqs.map(x => x[1]));
+    }
+
+    function drawChart(key, canvasId, type, labels, data) {
+      if (charts[key]) charts[key].destroy();
+      charts[key] = new Chart(document.getElementById(canvasId), {
+        type,
+        data: {
+          labels,
+          datasets: [{
+            label: "จำนวนที่เบิก",
+            data,
+            backgroundColor: ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"]
+          }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function clearMonthFilter() {
+      document.getElementById("summaryMonth").value = "";
+      renderSummary();
+    }
+
+    function switchTab(tab) {
+      ["items", "stockin", "stockout", "summary"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap " +
+          (active ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100");
+      });
+      if (tab === "summary" && isAdmin) renderSummary();
+    }
+
+    function toggleAdminModal() {
+      document.getElementById("adminModal").classList.toggle("hidden");
+    }
+
+    function loginAdmin() {
+      const pass = document.getElementById("adminPass").value;
+      if (pass !== ADMIN_PASSCODE) return alert("รหัสผ่านไม่ถูกต้อง");
+      isAdmin = true;
+      sessionStorage.setItem("acad_admin", "1");
+      document.getElementById("adminPass").value = "";
+      toggleAdminModal();
+      applyRoleUI();
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem("acad_admin");
+      switchTab("items");
+      applyRoleUI();
+    }
+
+    function applyRoleUI() {
+      document.getElementById("roleBadge").textContent = isAdmin ? "โหมดแอดมิน" : "โหมดผู้ดูทั่วไป";
+      document.getElementById("roleBadge").className = isAdmin
+        ? "text-xs bg-emerald-400 text-emerald-950 px-3 py-1 rounded-full font-semibold"
+        : "text-xs bg-slate-200 text-slate-800 px-3 py-1 rounded-full font-semibold";
+      document.getElementById("adminBtn").classList.toggle("hidden", isAdmin);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
+
+      ["stockin", "stockout", "summary"].forEach(t => {
+        document.getElementById("lock-" + t).classList.toggle("hidden", isAdmin);
+        document.getElementById("panel-" + t).classList.toggle("hidden", !isAdmin);
+      });
+
+      renderItems();
+      if (isAdmin) renderSummary();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    // Init
+    isAdmin = sessionStorage.getItem("acad_admin") === "1";
+    document.getElementById("inDate").valueAsDate = new Date();
+    document.getElementById("outDate").valueAsDate = new Date();
+    addOutRow();
+    applyRoleUI();
+    refreshAll();
+  </script>
+</body>
+</html>
