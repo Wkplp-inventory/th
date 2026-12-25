@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบพัสดุ - โรงเรียนพิษณุโลกปัญญานุกูล</title>
+
+  <!-- ไอคอนของแอป / แท็บเบราว์เซอร์ (Favicon) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="https://drive.google.com/thumbnail?id=1sG0GIiAgwLYemveG3-ZJ0gEwVkN54Xi7&sz=w128" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://drive.google.com/thumbnail?id=1sG0GIiAgwLYemveG3-ZJ0gEwVkN54Xi7&sz=w256" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1sG0GIiAgwLYemveG3-ZJ0gEwVkN54Xi7&sz=w256" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Sarabun', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <!-- โลโก้โรงเรียน (ไม่ใช้พื้นหลังสีดำ) -->
+        <img 
+          src="https://drive.google.com/thumbnail?id=1sG0GIiAgwLYemveG3-ZJ0gEwVkN54Xi7&sz=w200" 
+          alt="โลโก้โรงเรียนพิษณุโลกปัญญานุกูล" 
+          class="w-14 h-14 object-contain bg-white rounded-full p-1 shadow-sm"
+        />
+        <div>
+          <h1 class="text-xl font-bold leading-tight">โรงเรียนพิษณุโลกปัญญานุกูล</h1>
+          <p class="text-sm text-blue-100">กลุ่มงานบริหารงานวิชาการ</p>
+        </div>
+      </div>
+      <span id="statusBadge" class="text-xs bg-amber-400 text-amber-950 px-3 py-1 rounded-full font-semibold">
+        โหมดตัวอย่าง (ยังไม่เชื่อม Sheet)
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- สรุปตัวเลข -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-sm text-slate-500">รายการพัสดุทั้งหมด</p>
+        <p id="totalItems" class="text-3xl font-bold text-blue-700 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-sm text-slate-500">ยอดคงเหลือรวม (ชิ้น/หน่วย)</p>
+        <p id="totalStock" class="text-3xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-sm text-slate-500">รายการใกล้หมด (ต่ำกว่าเกณฑ์)</p>
+        <p id="lowStock" class="text-3xl font-bold text-rose-600 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- ฟอร์มบันทึกรับเข้า / เบิกจ่าย -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold mb-4 text-slate-700">บันทึกการรับเข้า / เบิกจ่าย</h2>
+      <form id="txForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <select id="txType" class="border border-slate-300 rounded-lg px-3 py-2 bg-white" required>
+          <option value="IN">รับเข้า (+)</option>
+          <option value="OUT">เบิกจ่าย (-)</option>
+        </select>
+        <input type="text" id="txItem" placeholder="รหัส/ชื่อพัสดุ" class="border border-slate-300 rounded-lg px-3 py-2" required />
+        <input type="number" id="txQty" placeholder="จำนวน" min="1" class="border border-slate-300 rounded-lg px-3 py-2" required />
+        <input type="text" id="txPerson" placeholder="ผู้เบิก / แหล่งที่มา" class="border border-slate-300 rounded-lg px-3 py-2" required />
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-4 py-2 transition">
+          บันทึกรายการ
+        </button>
+      </form>
+    </div>
+
+    <!-- ตารางยอดคงเหลือ -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="text-lg font-bold text-slate-700">ทะเบียนพัสดุและยอดคงเหลือ</h2>
+        <button onclick="loadData()" class="text-sm text-blue-600 hover:underline">รีเฟรชข้อมูล</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 text-sm">
+              <th class="py-3 px-4">รหัสพัสดุ</th>
+              <th class="py-3 px-4">ชื่อพัสดุ</th>
+              <th class="py-3 px-4">หมวดหมู่</th>
+              <th class="py-3 px-4 text-right">รับเข้า</th>
+              <th class="py-3 px-4 text-right">เบิกจ่าย</th>
+              <th class="py-3 px-4 text-right">คงเหลือ</th>
+              <th class="py-3 px-4 text-center">หน่วย</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- ข้อมูลจะถูกเติมด้วย JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const API_URL = "";
+
+    let mockData = [
+      { item_id: "AC-001", item_name: "กระดาษ A4 (80 แกรม)", category: "กระดาษ", stock_in: 50, stock_out: 38, unit: "รีม", min_stock: 15 },
+      { item_id: "AC-002", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "เครื่องเขียน", stock_in: 40, stock_out: 12, unit: "ด้าม", min_stock: 10 },
+      { item_id: "AC-003", item_name: "หมึกพิมพ์ Epson 003 (ดำ)", category: "หมึกพิมพ์", stock_in: 10, stock_out: 8, unit: "ขวด", min_stock: 3 }
+    ];
+
+    async function loadData() {
+      let data = mockData;
+      const badge = document.getElementById("statusBadge");
+
+      if (API_URL) {
+        try {
+          const res = await fetch(API_URL);
+          data = await res.json();
+          badge.textContent = "เชื่อมต่อ Google Sheet แล้ว";
+          badge.className = "text-xs bg-emerald-400 text-emerald-950 px-3 py-1 rounded-full font-semibold";
+        } catch (err) {
+          alert("ไม่สามารถดึงข้อมูลจาก Google Sheet ได้: " + err.message);
+        }
+      }
+
+      renderTable(data);
+    }
+
+    function renderTable(items) {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      let totalStock = 0;
+      let lowCount = 0;
+
+      items.forEach(item => {
+        const sIn = Number(item.stock_in || 0);
+        const sOut = Number(item.stock_out || 0);
+        const current = sIn - sOut;
+        const min = Number(item.min_stock || 0);
+        totalStock += current;
+        if (current <= min) lowCount++;
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-medium">${item.item_id}</td>
+          <td class="py-3 px-4">${item.item_name}</td>
+          <td class="py-3 px-4 text-slate-500">${item.category}</td>
+          <td class="py-3 px-4 text-right text-emerald-600">${sIn}</td>
+          <td class="py-3 px-4 text-right text-rose-600">${sOut}</td>
+          <td class="py-3 px-4 text-right font-bold ${current <= min ? 'text-rose-600' : 'text-slate-800'}">${current}</td>
+          <td class="py-3 px-4 text-center text-slate-500">${item.unit}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("totalItems").textContent = items.length;
+      document.getElementById("totalStock").textContent = totalStock;
+      document.getElementById("lowStock").textContent = lowCount;
+    }
+
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const type = document.getElementById("txType").value;
+      const itemText = document.getElementById("txItem").value.trim();
+      const qty = Number(document.getElementById("txQty").value);
+      const person = document.getElementById("txPerson").value.trim();
+
+      if (!API_URL) {
+        alert(`(โหมดตัวอย่าง) บันทึก${type === 'IN' ? 'รับเข้า' : 'เบิกจ่าย'}: ${itemText} จำนวน ${qty} โดย ${person}\n\n*เมื่อเชื่อม SheetDB แล้ว ข้อมูลจะบันทึกลง Google Sheet จริง`);
+        e.target.reset();
+        return;
+      }
+
+      try {
+        await fetch(`${API_URL}?sheet=Transactions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            data: [{
+              date: new Date().toLocaleDateString("th-TH"),
+              type: type,
+              item: itemText,
+              qty: qty,
+              person: person
+            }]
+          })
+        });
+        alert("บันทึกลง Google Sheet เรียบร้อยแล้ว");
+        e.target.reset();
+        loadData();
+      } catch (err) {
+        alert("เกิดข้อผิดพลาดในการบันทึก: " + err.message);
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
