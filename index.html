@@ -152,6 +152,38 @@
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการรับเข้าได้
       </div>
       <div id="panel-stockin" class="hidden space-y-4">
+        <!-- ช่องค้นหา: รายการไหนเข้ามาวันไหน -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-800">ค้นหาการรับเข้า (รายการไหนเข้ามาวันไหน)</h3>
+            <button type="button" onclick="clearInFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
+              ล้างตัวกรอง
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <input id="filterInQuery" list="itemNameList" oninput="renderStockIn()" type="text" placeholder="ค้นหาชื่อรายการ หรือผู้รับเข้า..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="filterInDate" onchange="renderStockIn()" type="date" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" title="เลือกวันที่เจาะจง" />
+            <select id="filterInMonth" onchange="renderStockIn()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="">ทุกเดือน</option>
+              <option value="01">มกราคม</option>
+              <option value="02">กุมภาพันธ์</option>
+              <option value="03">มีนาคม</option>
+              <option value="04">เมษายน</option>
+              <option value="05">พฤษภาคม</option>
+              <option value="06">มิถุนายน</option>
+              <option value="07">กรกฎาคม</option>
+              <option value="08">สิงหาคม</option>
+              <option value="09">กันยายน</option>
+              <option value="10">ตุลาคม</option>
+              <option value="11">พฤศจิกายน</option>
+              <option value="12">ธันวาคม</option>
+            </select>
+            <input id="filterInYearBE" oninput="renderStockIn()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <p id="inFilterSummary" class="text-xs text-slate-500"></p>
+        </div>
+
+        <!-- หัวข้อประวัติการรับเข้า อยู่ก่อนตารางประวัติจริง ๆ -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-lg font-bold text-slate-800">ประวัติการรับเข้า</h2>
@@ -298,6 +330,14 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-700 mb-3">สัดส่วนการรับเข้าตามหมวดหมู่ (กราฟวงกลม)</h3>
+            <canvas id="stockInPieChart"></canvas>
+          </div>
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-slate-700 mb-3">อันดับรายการที่รับเข้ามาเยอะที่สุด (กราฟแท่ง)</h3>
+            <canvas id="topStockInChart"></canvas>
+          </div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
             <h3 class="font-bold text-slate-700 mb-3">สัดส่วนการเบิกตามหมวดหมู่ (กราฟวงกลม)</h3>
             <canvas id="pieChart"></canvas>
@@ -1038,14 +1078,51 @@
       document.getElementById("itemDetailModal").classList.add("hidden");
     }
 
+    function filterStockInRows() {
+      const q = (document.getElementById("filterInQuery")?.value || "").trim().toLowerCase();
+      const dateQ = (document.getElementById("filterInDate")?.value || "").trim();
+      const monthQ = document.getElementById("filterInMonth")?.value || "";
+      const yearBEQ = (document.getElementById("filterInYearBE")?.value || "").trim();
+
+      return state.stockIn
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row: r }) => {
+          const matchText = !q ||
+            String(r.item_name || "").toLowerCase().includes(q) ||
+            String(r.receiver_name || "").toLowerCase().includes(q);
+          const rowDate = String(r.date || "").slice(0, 10);
+          const matchExactDate = !dateQ || rowDate === dateQ;
+          const parts = parseDateParts(r.date);
+          const matchMonth = !monthQ || (parts && parts.month === monthQ);
+          const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
+          return matchText && matchExactDate && matchMonth && matchYear;
+        });
+    }
+
+    function clearInFilters() {
+      document.getElementById("filterInQuery").value = "";
+      document.getElementById("filterInDate").value = "";
+      document.getElementById("filterInMonth").value = "";
+      document.getElementById("filterInYearBE").value = "";
+      renderStockIn();
+    }
+
     function renderStockIn() {
       document.getElementById("stockInActionHeader").classList.toggle("hidden", !isAdmin);
       const colSpan = isAdmin ? 8 : 7;
 
-      const list = state.stockIn.map((row, idx) => ({ row, idx })).reverse();
+      const filtered = filterStockInRows();
+      const totalQty = filtered.reduce((sum, { row: r }) => sum + Number(r.qty_in || 0), 0);
+
+      const summaryEl = document.getElementById("inFilterSummary");
+      if (summaryEl) {
+        summaryEl.textContent = `พบ ${filtered.length} รายการ (รวมยอดรับเข้า ${totalQty} หน่วย)`;
+      }
+
+      const list = [...filtered].reverse();
       if (!list.length) {
         document.getElementById("stockInBody").innerHTML =
-          `<tr><td colspan="${colSpan}" class="py-6 px-4 text-center text-slate-400">ยังไม่มีข้อมูลการรับเข้า</td></tr>`;
+          `<tr><td colspan="${colSpan}" class="py-6 px-4 text-center text-slate-400">ไม่พบข้อมูลการรับเข้าตามเงื่อนไขที่ค้นหา</td></tr>`;
         return;
       }
 
@@ -1181,6 +1258,7 @@
       populateDatalists();
       renderItems();
       renderStockIn();
+      renderSummary();
       showSuccessModal("แก้ไขข้อมูลการรับเข้าเรียบร้อย", `อัปเดตรายการ "${updated.item_name}" แล้ว`);
     }
 
@@ -1199,6 +1277,7 @@
 
       renderItems();
       renderStockIn();
+      renderSummary();
       showSuccessModal("ลบข้อมูลการรับเข้าเรียบร้อย", `ลบรายการ "${row.item_name}" ออกจากระบบแล้ว`);
     }
 
@@ -1483,19 +1562,38 @@
       const monthQ = document.getElementById("summaryMonth").value;
       const yearBEQ = (document.getElementById("summaryYearBE").value || "").trim();
 
-      const filtered = state.stockOut.filter(r => {
-        const parts = parseDateParts(r.date);
+      const matchPeriod = (dateStr) => {
+        const parts = parseDateParts(dateStr);
         const matchMonth = !monthQ || (parts && parts.month === monthQ);
         const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
         return matchMonth && matchYear;
+      };
+
+      const itemCat = new Map(state.items.map(i => [i.item_name, i.category]));
+
+      // แดชบอร์ดรับเข้า: หมวดหมู่ + รายการที่รับเข้ามาเยอะที่สุด
+      const filteredIn = state.stockIn.filter(r => matchPeriod(r.date));
+      const inCatMap = new Map(CATEGORIES.map(c => [c, 0]));
+      const inItemMap = new Map();
+
+      filteredIn.forEach(r => {
+        const qty = Number(r.qty_in || 0);
+        const c = itemCat.get(r.item_name) || "พัสดุวิชาการ";
+        inCatMap.set(c, (inCatMap.get(c) || 0) + qty);
+        inItemMap.set(r.item_name, (inItemMap.get(r.item_name) || 0) + qty);
       });
 
+      const topStockIn = [...inItemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      drawChart("stockInPie", "stockInPieChart", "pie", CATEGORIES, CATEGORIES.map(c => inCatMap.get(c) || 0), "ยอดรับเข้า");
+      drawChart("topStockIn", "topStockInChart", "bar", topStockIn.map(x => x[0]), topStockIn.map(x => x[1]), "ยอดรับเข้า");
+
+      // แดชบอร์ดการเบิก
+      const filteredOut = state.stockOut.filter(r => matchPeriod(r.date));
       const catMap = new Map(CATEGORIES.map(c => [c, 0]));
       const itemMap = new Map();
       const reqMap = new Map();
-      const itemCat = new Map(state.items.map(i => [i.item_name, i.category]));
 
-      filtered.forEach(r => {
+      filteredOut.forEach(r => {
         const qty = Number(r.qty_out || 0);
         const c = itemCat.get(r.item_name) || "พัสดุวิชาการ";
         catMap.set(c, (catMap.get(c) || 0) + qty);
@@ -1506,21 +1604,21 @@
       const topItems = [...itemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       const topReqs = [...reqMap.entries()].sort((a, b) => b[1] - a[1]);
 
-      drawChart("pie", "pieChart", "pie", CATEGORIES, CATEGORIES.map(c => catMap.get(c) || 0));
-      drawChart("topItems", "topItemsChart", "bar", topItems.map(x => x[0]), topItems.map(x => x[1]));
-      drawChart("requester", "requesterChart", "bar", topReqs.map(x => x[0]), topReqs.map(x => x[1]));
+      drawChart("pie", "pieChart", "pie", CATEGORIES, CATEGORIES.map(c => catMap.get(c) || 0), "จำนวนที่เบิก");
+      drawChart("topItems", "topItemsChart", "bar", topItems.map(x => x[0]), topItems.map(x => x[1]), "จำนวนที่เบิก");
+      drawChart("requester", "requesterChart", "bar", topReqs.map(x => x[0]), topReqs.map(x => x[1]), "จำนวนที่เบิก");
     }
 
-    function drawChart(key, canvasId, type, labels, data) {
+    function drawChart(key, canvasId, type, labels, data, datasetLabel = "จำนวน") {
       if (charts[key]) charts[key].destroy();
       charts[key] = new Chart(document.getElementById(canvasId), {
         type,
         data: {
           labels,
           datasets: [{
-            label: "จำนวนที่เบิก",
+            label: datasetLabel,
             data,
-            backgroundColor: ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"]
+            backgroundColor: ["#10b981", "#2563eb", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"]
           }]
         },
         options: { responsive: true }
