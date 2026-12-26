@@ -1293,3 +1293,58 @@
 
     function toggleAdminModal() {
       document.getElementById("adminModal").classList.toggle("hidden");
+    }
+
+    function loginAdmin() {
+      const pass = document.getElementById("adminPass").value;
+      if (pass !== ADMIN_PASSCODE) return alert("รหัสผ่านไม่ถูกต้อง");
+      isAdmin = true;
+      sessionStorage.setItem("acad_admin", "1");
+      document.getElementById("adminPass").value = "";
+      toggleAdminModal();
+      applyRoleUI();
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem("acad_admin");
+      closeEditStockInModal();
+      closeEditStockOutModal();
+      switchTab("home");
+      applyRoleUI();
+    }
+
+    function applyRoleUI() {
+      document.getElementById("roleBadge").textContent = isAdmin ? "โหมดแอดมิน" : "โหมดผู้ดูทั่วไป";
+      document.getElementById("roleBadge").className = isAdmin
+        ? "text-sm sm:text-base bg-emerald-400 text-emerald-950 px-4 py-1.5 rounded-full font-semibold"
+        : "text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold";
+      document.getElementById("adminBtn").classList.toggle("hidden", isAdmin);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
+
+      ["stockin", "stockout", "summary"].forEach(t => {
+        document.getElementById("lock-" + t).classList.toggle("hidden", isAdmin);
+        document.getElementById("panel-" + t).classList.toggle("hidden", !isAdmin);
+      });
+
+      renderItems();
+      renderStockIn();
+      renderStockOut();
+      if (isAdmin) renderSummary();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    // Init
+    isAdmin = sessionStorage.getItem("acad_admin") === "1";
+    initSignatureCanvas();
+    document.getElementById("outDate").valueAsDate = new Date();
+    addOutRow();
+    applyRoleUI();
+    refreshAll();
+  </script>
+</body>
+</html>
