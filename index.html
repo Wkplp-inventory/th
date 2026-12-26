@@ -15,6 +15,11 @@
   <style>
     body { font-family: 'Sarabun', sans-serif; }
     .sig-canvas { touch-action: none; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in { animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
@@ -310,6 +315,24 @@
     </section>
 
   </main>
+
+  <!-- Success Modal (ไอคอนติ๊กถูกสวย ๆ แทน alert) -->
+  <div id="successModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-[70]" onclick="if(event.target===this)closeSuccessModal()">
+    <div class="animate-pop-in bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-emerald-100 space-y-4">
+      <div class="mx-auto w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center ring-8 ring-emerald-50">
+        <svg class="w-11 h-11 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h3 id="successTitle" class="text-xl font-bold text-slate-800">บันทึกข้อมูลเรียบร้อย</h3>
+        <p id="successMessage" class="text-sm text-slate-500">ระบบได้อัปเดตข้อมูลเรียบร้อยแล้ว</p>
+      </div>
+      <button type="button" onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+        ตกลง
+      </button>
+    </div>
+  </div>
 
   <!-- Item Detail Modal (คลิกรูปพัสดุ) -->
   <div id="itemDetailModal" class="hidden fixed inset-0 bg-black/55 flex items-center justify-center p-4 z-50" onclick="if(event.target===this)closeItemDetailModal()">
@@ -643,6 +666,23 @@
       ],
       users: ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"]
     };
+
+    function showSuccessModal(title, message = "ระบบได้อัปเดตข้อมูลเรียบร้อยแล้ว") {
+      document.getElementById("successTitle").textContent = title;
+      document.getElementById("successMessage").textContent = message;
+      const modal = document.getElementById("successModal");
+      const box = modal.querySelector(".animate-pop-in");
+      if (box) {
+        box.classList.remove("animate-pop-in");
+        void box.offsetWidth;
+        box.classList.add("animate-pop-in");
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeSuccessModal() {
+      document.getElementById("successModal").classList.add("hidden");
+    }
 
     function stopCameraStream() {
       if (cameraStream) {
@@ -1141,7 +1181,7 @@
       populateDatalists();
       renderItems();
       renderStockIn();
-      alert("แก้ไขข้อมูลการรับเข้าเรียบร้อยแล้ว");
+      showSuccessModal("แก้ไขข้อมูลการรับเข้าเรียบร้อย", `อัปเดตรายการ "${updated.item_name}" แล้ว`);
     }
 
     async function deleteStockIn(idx) {
@@ -1159,6 +1199,7 @@
 
       renderItems();
       renderStockIn();
+      showSuccessModal("ลบข้อมูลการรับเข้าเรียบร้อย", `ลบรายการ "${row.item_name}" ออกจากระบบแล้ว`);
     }
 
     function openEditStockOutModal(idx) {
@@ -1210,7 +1251,7 @@
       renderItems();
       renderStockOut();
       renderSummary();
-      alert("แก้ไขข้อมูลการเบิกเรียบร้อยแล้ว");
+      showSuccessModal("แก้ไขข้อมูลการเบิกเรียบร้อย", `อัปเดตรายการ "${updated.item_name}" ของ ${updated.requester} แล้ว`);
     }
 
     async function deleteStockOut(idx) {
@@ -1229,6 +1270,7 @@
       renderItems();
       renderStockOut();
       renderSummary();
+      showSuccessModal("ลบข้อมูลการเบิกเรียบร้อย", `ลบรายการ "${row.item_name}" ออกจากระบบแล้ว`);
     }
 
     function initSignatureCanvas() {
@@ -1365,7 +1407,7 @@
       clearSignature();
       closeStockInModal();
       await refreshAll();
-      alert("บันทึกรับเข้าเรียบร้อยแล้ว");
+      showSuccessModal("บันทึกรับเข้าเรียบร้อย", `ลงข้อมูล "${row.item_name}" จำนวน ${row.qty_in} ${row.unit} แล้ว`);
     }
 
     async function submitStockOut(e) {
@@ -1403,7 +1445,7 @@
       document.getElementById("outRows").innerHTML = "";
       addOutRow();
       await refreshAll();
-      alert("บันทึกการเบิกเรียบร้อยแล้ว");
+      showSuccessModal("บันทึกการเบิกเรียบร้อย", `ลงข้อมูลการเบิกของ ${requester} จำนวน ${rows.length} รายการแล้ว`);
     }
 
     function openNoteModal(itemName) {
@@ -1434,6 +1476,7 @@
       }
       closeNoteModal();
       renderItems();
+      showSuccessModal("บันทึกหมายเหตุเรียบร้อย", `อัปเดตหมายเหตุของ "${editingItemName}" แล้ว`);
     }
 
     function renderSummary() {
