@@ -315,7 +315,7 @@
   <div id="itemDetailModal" class="hidden fixed inset-0 bg-black/55 flex items-center justify-center p-4 z-50" onclick="if(event.target===this)closeItemDetailModal()">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="relative bg-slate-100 aspect-[4/3]">
-        <img id="detailImg" src="./logo.png" alt="" class="w-full h-full object-cover" onerror="this.src='./logo.png'" />
+        <img id="detailImg" src="./stockin-default.jpg" alt="" class="w-full h-full object-cover" onerror="this.src='./stockin-default.jpg'" />
         <div id="detailSoldOutOverlay" class="hidden absolute inset-0 bg-slate-900/55 flex items-center justify-center">
           <span class="bg-rose-600 text-white text-2xl font-bold px-6 py-2 rounded-xl border-2 border-white rotate-[-8deg] shadow-lg">
             หมด
@@ -386,12 +386,30 @@
             <input id="inQty" type="number" min="1" placeholder="จำนวน" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">ลิงก์รูปภาพ (ถ้ามี)</label>
-            <input id="inImage" type="url" placeholder="https://..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div class="sm:col-span-2">
             <label class="block text-xs text-slate-600 mb-1">ผู้รับเข้า</label>
             <input id="inReceiver" list="requesterList" type="text" placeholder="พิมพ์ชื่อผู้รับเข้า..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+          </div>
+
+          <div class="sm:col-span-2 space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <label class="block text-xs font-semibold text-slate-700">รูปพัสดุ (ถ่ายรูป / เลือกรูปจากเครื่อง / หรือใส่ลิงก์)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-lg font-semibold">
+                ถ่ายรูปพัสดุ
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event, 'in')" />
+              </label>
+              <label class="cursor-pointer text-xs bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-lg font-semibold">
+                เลือกรูปจากอุปกรณ์
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'in')" />
+              </label>
+              <button type="button" onclick="resetImageField('in')" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-lg font-medium">
+                ใช้รูปเริ่มต้น
+              </button>
+            </div>
+            <input id="inImage" type="text" oninput="updateImagePreview('in')" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
+            <div class="flex items-center gap-3 pt-1">
+              <img id="inImagePreview" src="./stockin-default.jpg" alt="ตัวอย่างรูปพัสดุ" class="w-16 h-16 object-cover rounded-lg border border-slate-300 bg-white" onerror="this.src='./stockin-default.jpg'" />
+              <span class="text-xs text-slate-500">ไม่เลือกจะใช้ <code>./stockin-default.jpg</code> อัตโนมัติ</span>
+            </div>
           </div>
         </div>
 
@@ -416,8 +434,8 @@
   </div>
 
   <!-- Edit Stock-In Modal (แอดมินเท่านั้น) -->
-  <div id="editStockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
+  <div id="editStockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl my-auto">
       <div class="bg-amber-600 text-white px-6 py-4 flex justify-between items-center">
         <h3 class="text-lg font-bold">แก้ไขข้อมูลการรับเข้า (แอดมิน)</h3>
         <button type="button" onclick="closeEditStockInModal()" class="text-white/90 hover:text-white text-xl leading-none">&times;</button>
@@ -444,9 +462,26 @@
             <label class="block text-xs text-slate-600 mb-1">ผู้รับเข้า</label>
             <input id="editInReceiver" list="requesterList" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs text-slate-600 mb-1">ลิงก์รูปภาพ</label>
-            <input id="editInImage" type="url" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <div class="sm:col-span-2 space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <label class="block text-xs font-semibold text-slate-700">รูปพัสดุ (ถ่ายรูป / เลือกรูปจากเครื่อง / หรือใส่ลิงก์)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-lg font-semibold">
+                ถ่ายรูปพัสดุ
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event, 'edit')" />
+              </label>
+              <label class="cursor-pointer text-xs bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-lg font-semibold">
+                เลือกรูปจากอุปกรณ์
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'edit')" />
+              </label>
+              <button type="button" onclick="resetImageField('edit')" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-lg font-medium">
+                ใช้รูปเริ่มต้น
+              </button>
+            </div>
+            <input id="editInImage" type="text" oninput="updateImagePreview('edit')" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
+            <div class="flex items-center gap-3 pt-1">
+              <img id="editInImagePreview" src="./stockin-default.jpg" alt="ตัวอย่างรูปพัสดุ" class="w-16 h-16 object-cover rounded-lg border border-slate-300 bg-white" onerror="this.src='./stockin-default.jpg'" />
+              <span class="text-xs text-slate-500">พรีวิวรูปที่จะบันทึก</span>
+            </div>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -531,6 +566,7 @@
   <script>
     const SHEETDB_BASE = ""; // เช่น "https://sheetdb.io/api/v1/xxxxxxxxxxxxx"
     const ADMIN_PASSCODE = "WK_plp";
+    const DEFAULT_ITEM_IMAGE = "./stockin-default.jpg";
 
     const CATEGORIES = [
       "พัสดุวิชาการ",
@@ -555,13 +591,13 @@
 
     let state = {
       items: [
-        { item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", unit: "รีม", note_red: "เหลือเฉพาะล็อตสุดท้าย", image_url: "./logo.png" },
-        { item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", unit: "ด้าม", note_red: "หมดชั่วคราว", image_url: "./logo.png" },
-        { item_name: "กระดาษโปสเตอร์สี", category: "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน", unit: "แผ่น", note_red: "รอเบิกงบเพิ่ม", image_url: "./logo.png" }
+        { item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", unit: "รีม", note_red: "เหลือเฉพาะล็อตสุดท้าย", image_url: DEFAULT_ITEM_IMAGE },
+        { item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", unit: "ด้าม", note_red: "หมดชั่วคราว", image_url: DEFAULT_ITEM_IMAGE },
+        { item_name: "กระดาษโปสเตอร์สี", category: "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน", unit: "แผ่น", note_red: "รอเบิกงบเพิ่ม", image_url: DEFAULT_ITEM_IMAGE }
       ],
       stockIn: [
-        { in_id: "IN-SEED-1", date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", qty_in: 50, unit: "รีม", image_url: "./logo.png", receiver_name: "ครูสมชาย ใจดี", signature_data: "" },
-        { in_id: "IN-SEED-2", date: "2026-12-01", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_in: 6, unit: "ด้าม", image_url: "./logo.png", receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
+        { in_id: "IN-SEED-1", date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", qty_in: 50, unit: "รีม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี", signature_data: "" },
+        { in_id: "IN-SEED-2", date: "2026-12-01", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_in: 6, unit: "ด้าม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
       ],
       stockOut: [
         { batch_id: "OUT-SEED-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
@@ -570,6 +606,56 @@
       ],
       users: ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"]
     };
+
+    function compressImageFile(file, maxSize = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * ratio));
+            canvas.height = Math.max(1, Math.round(img.height * ratio));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageFile(event, target) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        const inputId = target === "edit" ? "editInImage" : "inImage";
+        document.getElementById(inputId).value = dataUrl;
+        updateImagePreview(target);
+      } catch {
+        alert("ไม่สามารถอ่านไฟล์รูปภาพได้");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function updateImagePreview(target) {
+      const inputId = target === "edit" ? "editInImage" : "inImage";
+      const previewId = target === "edit" ? "editInImagePreview" : "inImagePreview";
+      const val = document.getElementById(inputId).value.trim();
+      document.getElementById(previewId).src = val || DEFAULT_ITEM_IMAGE;
+    }
+
+    function resetImageField(target) {
+      const inputId = target === "edit" ? "editInImage" : "inImage";
+      document.getElementById(inputId).value = DEFAULT_ITEM_IMAGE;
+      updateImagePreview(target);
+    }
 
     function parseDateParts(dateStr) {
       const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -662,7 +748,7 @@
           category: CATEGORIES.includes(i.category) ? i.category : "พัสดุวิชาการ",
           unit: i.unit || "",
           note_red: i.note_red || "",
-          image_url: i.image_url || "./logo.png",
+          image_url: i.image_url || DEFAULT_ITEM_IMAGE,
           inQty: 0,
           outQty: 0
         });
@@ -670,7 +756,10 @@
 
       state.stockIn.forEach(r => {
         const entry = map.get(r.item_name);
-        if (entry) entry.inQty += Number(r.qty_in || 0);
+        if (entry) {
+          entry.inQty += Number(r.qty_in || 0);
+          if (r.image_url) entry.image_url = r.image_url;
+        }
       });
 
       state.stockOut.forEach(r => {
@@ -707,7 +796,7 @@
 
         const cardsHtml = groupItems.map(item => {
           const isOut = Number(item.balance) <= 0;
-          const imgSrc = item.image_url || "./logo.png";
+          const imgSrc = item.image_url || DEFAULT_ITEM_IMAGE;
           return `
             <button
               type="button"
@@ -719,7 +808,7 @@
                   src="${escapeAttr(imgSrc)}"
                   alt="${escapeAttr(item.item_name)}"
                   class="w-full h-full object-cover group-hover:scale-105 transition ${isOut ? 'opacity-55 grayscale' : ''}"
-                  onerror="this.src='./logo.png'"
+                  onerror="this.src='${DEFAULT_ITEM_IMAGE}'"
                 />
                 ${isOut ? `
                   <div class="absolute inset-0 bg-slate-900/45 flex items-center justify-center pointer-events-none">
@@ -757,7 +846,7 @@
       if (!item) return;
 
       const isOut = Number(item.balance) <= 0;
-      document.getElementById("detailImg").src = item.image_url || "./logo.png";
+      document.getElementById("detailImg").src = item.image_url || DEFAULT_ITEM_IMAGE;
       document.getElementById("detailSoldOutOverlay").classList.toggle("hidden", !isOut);
       document.getElementById("detailName").textContent = item.item_name;
       document.getElementById("detailCategory").textContent = item.category;
@@ -765,11 +854,8 @@
       document.getElementById("detailUnit").textContent = item.unit || "-";
 
       const statusEl = document.getElementById("detailStatus");
-      if (Number(item.balance) < 0) {
-        statusEl.textContent = "หมด (ติดลบ)";
-        statusEl.className = "font-bold text-rose-600";
-      } else if (Number(item.balance) === 0) {
-        statusEl.textContent = "หมด";
+      if (Number(item.balance) <= 0) {
+        statusEl.textContent = Number(item.balance) < 0 ? "หมด (ติดลบ)" : "หมด";
         statusEl.className = "font-bold text-rose-600";
       } else {
         statusEl.textContent = "มีของพร้อมเบิก";
@@ -810,7 +896,7 @@
           <td class="py-3 px-4 text-right text-emerald-700 font-semibold">${Number(r.qty_in || 0)}</td>
           <td class="py-3 px-4 text-center">${escapeHtml(r.unit || "")}</td>
           <td class="py-3 px-4">
-            <img src="${escapeAttr(r.image_url || './logo.png')}" alt="" class="w-10 h-10 object-cover rounded border" onerror="this.src='./logo.png'" />
+            <img src="${escapeAttr(r.image_url || DEFAULT_ITEM_IMAGE)}" alt="" class="w-10 h-10 object-cover rounded border" onerror="this.src='${DEFAULT_ITEM_IMAGE}'" />
           </td>
           <td class="py-3 px-4">${escapeHtml(r.receiver_name || "-")}</td>
           <td class="py-3 px-4">
@@ -886,7 +972,6 @@
       renderStockOut();
     }
 
-    // แก้ไข / ลบ การรับเข้า (แอดมินเท่านั้น)
     function openEditStockInModal(idx) {
       if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
       const r = state.stockIn[idx];
@@ -897,7 +982,8 @@
       document.getElementById("editInName").value = r.item_name || "";
       document.getElementById("editInQty").value = Number(r.qty_in || 1);
       document.getElementById("editInReceiver").value = r.receiver_name || "";
-      document.getElementById("editInImage").value = r.image_url || "";
+      document.getElementById("editInImage").value = r.image_url || DEFAULT_ITEM_IMAGE;
+      updateImagePreview("edit");
       document.getElementById("editStockInModal").classList.remove("hidden");
     }
 
@@ -919,7 +1005,7 @@
         item_name: document.getElementById("editInName").value.trim(),
         qty_in: Number(document.getElementById("editInQty").value),
         receiver_name: document.getElementById("editInReceiver").value.trim(),
-        image_url: document.getElementById("editInImage").value.trim() || "./logo.png"
+        image_url: document.getElementById("editInImage").value.trim() || DEFAULT_ITEM_IMAGE
       };
 
       state.stockIn[editingStockInIndex] = updated;
@@ -955,7 +1041,6 @@
       renderStockIn();
     }
 
-    // แก้ไข / ลบ การเบิก (แอดมินเท่านั้น)
     function openEditStockOutModal(idx) {
       if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
       const r = state.stockOut[idx];
@@ -1082,6 +1167,8 @@
     function openStockInModal() {
       if (!isAdmin) return alert("แอดมินเท่านั้น");
       document.getElementById("inDate").valueAsDate = new Date();
+      document.getElementById("inImage").value = DEFAULT_ITEM_IMAGE;
+      updateImagePreview("in");
       clearSignature();
       document.getElementById("stockInModal").classList.remove("hidden");
     }
@@ -1120,6 +1207,7 @@
 
       const receiver_name = document.getElementById("inReceiver").value.trim();
       const signature_data = document.getElementById("signatureCanvas").toDataURL("image/png");
+      const image_url = document.getElementById("inImage").value.trim() || DEFAULT_ITEM_IMAGE;
 
       const row = {
         in_id: "IN-" + Date.now(),
@@ -1127,7 +1215,7 @@
         item_name: document.getElementById("inName").value.trim(),
         qty_in: Number(document.getElementById("inQty").value),
         unit: document.getElementById("inUnit").value.trim(),
-        image_url: document.getElementById("inImage").value.trim() || "./logo.png",
+        image_url,
         receiver_name,
         signature_data
       };
@@ -1139,7 +1227,7 @@
           category: "พัสดุวิชาการ",
           unit: row.unit,
           note_red: "",
-          image_url: row.image_url
+          image_url
         };
         state.items.push(newItem);
         await postRows("Items", [newItem]);
@@ -1151,6 +1239,8 @@
       await postRows("Stock_In", [row]);
 
       e.target.reset();
+      document.getElementById("inImage").value = DEFAULT_ITEM_IMAGE;
+      updateImagePreview("in");
       clearSignature();
       closeStockInModal();
       await refreshAll();
