@@ -980,13 +980,13 @@
     function buildReportPeriodLabel(periodFilter, yearBEQ) {
       const yearLabel = yearBEQ ? `ปี พ.ศ. ${yearBEQ}` : "ทุกปี พ.ศ.";
       if (periodFilter === "TERM_1") {
-        return `พฤษภาคม - ตุลาคม ${yearLabel}`;
+        return `ประจำเดือนพฤษภาคม - ตุลาคม ${yearLabel}`;
       }
       if (periodFilter === "TERM_2") {
-        return `พฤศจิกายน - มีนาคม ${yearLabel}`;
+        return `ประจำเดือนพฤศจิกายน - มีนาคม ${yearLabel}`;
       }
       if (periodFilter === "ACADEMIC_YEAR") {
-        return `พฤษภาคม - มีนาคม ปีการศึกษา ${yearBEQ ? `${yearBEQ}` : "ทั้งหมด"}`.trim();
+        return `ประจำเดือนพฤษภาคม - มีนาคม ปีการศึกษา ${yearBEQ ? `${yearBEQ}` : "ทั้งหมด"}`.trim();
       }
       if (periodFilter && MONTH_NAMES[periodFilter]) {
         return `ประจำเดือน${MONTH_NAMES[periodFilter]} ${yearLabel}`;
