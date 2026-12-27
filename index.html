@@ -152,7 +152,6 @@
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการรับเข้าได้
       </div>
       <div id="panel-stockin" class="hidden space-y-4">
-        <!-- กล่องปุ่มบันทึกรับเข้า (แยกออกด้านบน) -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-lg font-bold text-slate-800">รับเข้าพัสดุ</h2>
@@ -163,7 +162,6 @@
           </button>
         </div>
 
-        <!-- ช่องค้นหา: รายการไหนเข้ามาวันไหน -->
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-bold text-slate-800">ค้นหาการรับเข้า (รายการไหนเข้ามาวันไหน)</h3>
@@ -194,7 +192,6 @@
           <p id="inFilterSummary" class="text-xs text-slate-500"></p>
         </div>
 
-        <!-- ตารางประวัติการรับเข้า -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
           <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70">
             <h3 class="text-base font-bold text-slate-800">ประวัติการรับเข้า</h3>
@@ -220,53 +217,128 @@
     </section>
 
     <!-- ข้อมูลการเบิก (แอดมินเท่านั้น) -->
-    <section id="tab-stockout" class="hidden space-y-4">
+    <section id="tab-stockout" class="hidden space-y-5">
       <div id="lock-stockout" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
         สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการเบิกได้
       </div>
-      <div id="panel-stockout" class="hidden space-y-4">
-        <form onsubmit="submitStockOut(event)" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div id="panel-stockout" class="hidden space-y-5">
+
+        <!-- กรอบสีฟ้า: ฟอร์มบันทึกการเบิก (เรียงลำดับตามคำสั่ง) -->
+        <form onsubmit="submitStockOut(event)" class="bg-blue-50/40 p-6 rounded-2xl shadow-md border-2 border-blue-400 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200 pb-3">
             <div>
-              <label class="block text-xs text-slate-500 mb-1">รายชื่อผู้เบิก (พิมพ์แล้วกดเลือก)</label>
-              <input id="outRequester" list="requesterList" type="text" placeholder="พิมพ์ชื่อผู้เบิก..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+              <h2 class="text-lg font-bold text-blue-900">บันทึกการเบิกพัสดุ</h2>
+              <p class="text-xs text-blue-700">1. วันที่แบบไทย → 2. เลือกรายชื่อผู้เบิก → 3. กิจกรรม/สถานที่ → 4. รายการที่เบิก</p>
             </div>
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">วันที่เบิก</label>
-              <input id="outDate" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+            <span class="text-xs bg-blue-600 text-white px-3 py-1 rounded-full font-semibold">โซนบันทึกการเบิก</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 1. วันที่การเบิก (วัน เดือน ปี แบบไทย) -->
+            <div class="bg-white/90 p-3.5 rounded-xl border border-blue-200 space-y-2">
+              <label class="block text-xs font-bold text-blue-900">1. วันที่การเบิก (วัน เดือน ปี พ.ศ.)</label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="outDateThaiDisplay"
+                  type="text"
+                  readonly
+                  class="flex-1 border border-blue-300 bg-blue-50/60 rounded-lg px-3 py-2 text-sm font-semibold text-blue-950"
+                />
+                <input
+                  id="outDate"
+                  type="date"
+                  onchange="syncThaiDateDisplay()"
+                  class="border border-blue-300 rounded-lg px-2.5 py-2 text-sm bg-white"
+                  required
+                />
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <select id="outThaiDay" onchange="applyThaiDateSelects()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></select>
+                <select id="outThaiMonth" onchange="applyThaiDateSelects()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                  <option value="01">มกราคม</option>
+                  <option value="02">กุมภาพันธ์</option>
+                  <option value="03">มีนาคม</option>
+                  <option value="04">เมษายน</option>
+                  <option value="05">พฤษภาคม</option>
+                  <option value="06">มิถุนายน</option>
+                  <option value="07">กรกฎาคม</option>
+                  <option value="08">สิงหาคม</option>
+                  <option value="09">กันยายน</option>
+                  <option value="10">ตุลาคม</option>
+                  <option value="11">พฤศจิกายน</option>
+                  <option value="12">ธันวาคม</option>
+                </select>
+                <select id="outThaiYearBE" onchange="applyThaiDateSelects()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white"></select>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">กิจกรรม หรือสถานที่ที่นำไปใช้</label>
-              <input id="outPlace" type="text" placeholder="เช่น ห้องเรียน ป.5 / โครงการ..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+
+            <!-- 2. ชื่อผู้เบิก (พิมพ์แล้วมีรายชื่อให้กดเลือก) -->
+            <div class="bg-white/90 p-3.5 rounded-xl border border-blue-200 space-y-2">
+              <label class="block text-xs font-bold text-blue-900">2. รายชื่อผู้เบิก (พิมพ์แล้วกดเลือก)</label>
+              <input
+                id="outRequester"
+                list="requesterList"
+                type="text"
+                placeholder="พิมพ์ชื่อผู้เบิก หรือกดเลือกด้านล่าง..."
+                class="w-full border border-blue-300 rounded-lg px-3 py-2 text-sm bg-white"
+                required
+              />
+              <div id="requesterQuickChips" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pt-0.5"></div>
+            </div>
+
+            <!-- 3. กิจกรรม หรือสถานที่ที่นำไปใช้ -->
+            <div class="bg-white/90 p-3.5 rounded-xl border border-blue-200 space-y-2">
+              <label class="block text-xs font-bold text-blue-900">3. กิจกรรม หรือสถานที่ที่นำไปใช้</label>
+              <input
+                id="outPlace"
+                type="text"
+                placeholder="เช่น ห้องเรียน ป.5 / โครงการ..."
+                class="w-full border border-blue-300 rounded-lg px-3 py-2 text-sm bg-white"
+                required
+              />
+              <p class="text-[11px] text-slate-500">ระบุห้องเรียน ฐานเรียนรู้ หรือชื่องาน/กิจกรรม</p>
             </div>
           </div>
 
-          <div class="space-y-2">
-            <div class="flex justify-between items-center">
-              <span class="text-sm font-semibold text-slate-700">รายการที่เบิก (เพิ่มได้มากกว่า 1 รายการ)</span>
-              <button type="button" onclick="addOutRow()" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-semibold">
+          <!-- 4. รายการที่เบิก (เพิ่มได้มากกว่า 1 รายการ + ตัวช่วยเลือกชื่อพัสดุ) -->
+          <div class="bg-white/95 p-4 rounded-xl border border-blue-200 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="text-sm font-bold text-blue-950">4. รายการที่เบิก (เพิ่มได้มากกว่า 1 รายการ)</span>
+                <p class="text-xs text-slate-500">พิมพ์ชื่อพัสดุเพื่อดูตัวช่วย หรือกดเลือกจากปุ่มตัวช่วยด้านล่างเพื่อกันพิมพ์ผิด</p>
+              </div>
+              <button type="button" onclick="addOutRow()" class="text-xs bg-blue-600 text-white hover:bg-blue-700 px-3.5 py-2 rounded-lg font-semibold shadow-sm">
                 + เพิ่มรายการ
               </button>
             </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 bg-blue-50/80 border border-blue-200 rounded-lg p-2">
+              <span class="text-xs font-semibold text-blue-800 mr-1">ตัวช่วยเลือกพัสดุ:</span>
+              <div id="itemQuickChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
             <div id="outRows" class="space-y-2"></div>
           </div>
 
-          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg">
+          <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm">
             บันทึกการเบิกทั้งหมด
           </button>
         </form>
 
-        <!-- ตัวกรองค้นหาประวัติการเบิก: ชื่อ / เดือน / ปี พ.ศ. -->
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold text-slate-800">ค้นหาประวัติการเบิก (ชื่อ / เดือน / ปี พ.ศ.)</h3>
-            <button type="button" onclick="clearOutFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
+        <!-- กรอบสีส้มอำพัน: ค้นหาประวัติการเบิก (คนละสีกับฟอร์มบันทึกชัดเจน) -->
+        <div class="bg-amber-50/60 p-5 rounded-2xl shadow-md border-2 border-amber-400 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก (ชื่อ / เดือน / ปี พ.ศ.)</h3>
+              <span class="text-xs bg-amber-500 text-amber-950 px-2.5 py-0.5 rounded-full font-semibold">โซนค้นหาประวัติ</span>
+            </div>
+            <button type="button" onclick="clearOutFilters()" class="text-xs bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg font-semibold">
               ล้างตัวกรอง
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input id="filterOutName" list="requesterList" oninput="renderStockOut()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            <select id="filterOutMonth" onchange="renderStockOut()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <input id="filterOutName" list="requesterList" oninput="renderStockOut()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="sm:col-span-2 border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
+            <select id="filterOutMonth" onchange="renderStockOut()" class="border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white">
               <option value="">ทุกเดือน</option>
               <option value="01">มกราคม</option>
               <option value="02">กุมภาพันธ์</option>
@@ -281,9 +353,9 @@
               <option value="11">พฤศจิกายน</option>
               <option value="12">ธันวาคม</option>
             </select>
-            <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
-          <p id="outFilterSummary" class="text-xs text-slate-500"></p>
+          <p id="outFilterSummary" class="text-xs font-medium text-amber-900"></p>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
@@ -361,7 +433,7 @@
 
   </main>
 
-  <!-- Confirm Delete Modal (สไตล์เดียวกับ Success Modal) -->
+  <!-- Confirm Delete Modal -->
   <div id="confirmDeleteModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-[75]" onclick="if(event.target===this)closeConfirmDeleteModal()">
     <div class="animate-pop-in bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-rose-100 space-y-4">
       <div class="mx-auto w-20 h-20 rounded-full bg-rose-100 flex items-center justify-center ring-8 ring-rose-50">
@@ -384,7 +456,7 @@
     </div>
   </div>
 
-  <!-- Success Modal (ไอคอนติ๊กถูกสวย ๆ แทน alert) -->
+  <!-- Success Modal -->
   <div id="successModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-[70]" onclick="if(event.target===this)closeSuccessModal()">
     <div class="animate-pop-in bg-white rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border border-emerald-100 space-y-4">
       <div class="mx-auto w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center ring-8 ring-emerald-50">
@@ -402,7 +474,7 @@
     </div>
   </div>
 
-  <!-- Item Detail Modal (คลิกรูปพัสดุ) -->
+  <!-- Item Detail Modal -->
   <div id="itemDetailModal" class="hidden fixed inset-0 bg-black/55 flex items-center justify-center p-4 z-50" onclick="if(event.target===this)closeItemDetailModal()">
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="relative bg-slate-100 aspect-[4/3]">
@@ -481,7 +553,7 @@
     </div>
   </div>
 
-  <!-- Fallback file inputs for capture -->
+  <!-- Fallback file inputs -->
   <input id="inCameraFallback" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event, 'in')" />
   <input id="editCameraFallback" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event, 'edit')" />
 
@@ -566,7 +638,7 @@
     </div>
   </div>
 
-  <!-- Edit Stock-In Modal (แอดมินเท่านั้น) -->
+  <!-- Edit Stock-In Modal -->
   <div id="editStockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl my-auto">
       <div class="bg-amber-600 text-white px-6 py-4 flex justify-between items-center">
@@ -632,7 +704,7 @@
     </div>
   </div>
 
-  <!-- Edit Stock-Out Modal (แอดมินเท่านั้น) -->
+  <!-- Edit Stock-Out Modal -->
   <div id="editStockOutModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl">
       <div class="bg-amber-600 text-white px-6 py-4 flex justify-between items-center">
@@ -708,6 +780,13 @@
     const ADMIN_PASSCODE = "WK_plp";
     const DEFAULT_ITEM_IMAGE = "./stockin-default.jpg";
 
+    // เพิ่มรายชื่อครู/บุคลากรเพิ่มเติมภายหลังได้ในอาร์เรย์นี้
+    const REQUESTER_PRESETS = [
+      "ครูสมชาย ใจดี",
+      "ครูวิไล สอนเก่ง",
+      "ครูอารี รักเรียน"
+    ];
+
     const CATEGORIES = [
       "พัสดุวิชาการ",
       "พัสดุในชั้นเรียน",
@@ -755,8 +834,99 @@
         { batch_id: "OUT-SEED-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_out: 6, unit: "ด้าม" },
         { batch_id: "OUT-SEED-2", date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
       ],
-      users: ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"]
+      users: [...REQUESTER_PRESETS]
     };
+
+    function initThaiDateControls() {
+      const daySel = document.getElementById("outThaiDay");
+      const yearSel = document.getElementById("outThaiYearBE");
+      if (!daySel || !yearSel) return;
+
+      daySel.innerHTML = Array.from({ length: 31 }, (_, i) => {
+        const d = String(i + 1).padStart(2, "0");
+        return `<option value="${d}">${i + 1}</option>`;
+      }).join("");
+
+      const currentBE = new Date().getFullYear() + 543;
+      const years = [];
+      for (let y = currentBE + 1; y >= currentBE - 5; y--) years.push(y);
+      yearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+
+      const dateInput = document.getElementById("outDate");
+      if (!dateInput.value) dateInput.valueAsDate = new Date();
+      syncThaiDateDisplay();
+    }
+
+    function syncThaiDateDisplay() {
+      const dateVal = document.getElementById("outDate").value;
+      const parts = parseDateParts(dateVal);
+      if (!parts) return;
+      document.getElementById("outDateThaiDisplay").value = formatThaiDateBE(dateVal);
+      const daySel = document.getElementById("outThaiDay");
+      const monthSel = document.getElementById("outThaiMonth");
+      const yearSel = document.getElementById("outThaiYearBE");
+      if (daySel) daySel.value = parts.day;
+      if (monthSel) monthSel.value = parts.month;
+      if (yearSel) yearSel.value = String(parts.yearBE);
+    }
+
+    function applyThaiDateSelects() {
+      const day = Number(document.getElementById("outThaiDay").value || 1);
+      const month = Number(document.getElementById("outThaiMonth").value || 1);
+      const yearBE = Number(document.getElementById("outThaiYearBE").value || (new Date().getFullYear() + 543));
+      const yearCE = yearBE - 543;
+      const maxDay = new Date(yearCE, month, 0).getDate();
+      const safeDay = Math.min(day, maxDay);
+      const iso = `${String(yearCE).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}`;
+      document.getElementById("outDate").value = iso;
+      syncThaiDateDisplay();
+    }
+
+    function renderQuickPickChips() {
+      const requesters = [...new Set([
+        ...REQUESTER_PRESETS,
+        ...state.users,
+        ...state.stockIn.map(i => i.receiver_name),
+        ...state.stockOut.map(o => o.requester)
+      ].filter(Boolean))];
+
+      const reqChips = document.getElementById("requesterQuickChips");
+      if (reqChips) {
+        reqChips.innerHTML = requesters.map(name => `
+          <button type="button" onclick="selectRequester('${escapeAttr(name)}')" class="text-[11px] bg-blue-100 hover:bg-blue-200 text-blue-900 px-2 py-0.5 rounded-full font-medium">
+            ${escapeHtml(name)}
+          </button>
+        `).join("");
+      }
+
+      const itemNames = [...new Set([
+        ...state.items.map(i => i.item_name),
+        ...state.stockIn.map(i => i.item_name)
+      ].filter(Boolean))];
+
+      const itemChips = document.getElementById("itemQuickChips");
+      if (itemChips) {
+        itemChips.innerHTML = itemNames.map(name => `
+          <button type="button" onclick="fillItemToActiveRow('${escapeAttr(name)}')" class="text-[11px] bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 px-2.5 py-0.5 rounded-full font-medium">
+            + ${escapeHtml(name)}
+          </button>
+        `).join("");
+      }
+    }
+
+    function selectRequester(name) {
+      document.getElementById("outRequester").value = name;
+    }
+
+    function fillItemToActiveRow(itemName) {
+      const rows = [...document.querySelectorAll(".out-row")];
+      if (!rows.length) addOutRow();
+      const allRows = [...document.querySelectorAll(".out-row")];
+      const targetRow = allRows.find(r => !r.querySelector(".out-item").value.trim()) || allRows[allRows.length - 1];
+      const itemInput = targetRow.querySelector(".out-item");
+      itemInput.value = itemName;
+      syncOutRowUnit(itemInput);
+    }
 
     function getCategoryBadgeClass(category) {
       return CATEGORY_BADGE_CLASSES[category] || "bg-slate-100 text-slate-700 border border-slate-200";
@@ -1004,11 +1174,12 @@
         state.items = items;
         state.stockIn = stockIn;
         state.stockOut = stockOut;
-        state.users = [...new Set(users.map(u => u.requester).filter(Boolean))];
+        state.users = [...new Set([...REQUESTER_PRESETS, ...users.map(u => u.requester).filter(Boolean)])];
       } catch (e) {
         console.warn(e.message);
       }
       populateDatalists();
+      renderQuickPickChips();
       renderItems();
       renderStockIn();
       renderStockOut();
@@ -1025,6 +1196,7 @@
         itemNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
 
       const requesters = [...new Set([
+        ...REQUESTER_PRESETS,
         ...state.users,
         ...state.stockIn.map(i => i.receiver_name),
         ...state.stockOut.map(o => o.requester)
@@ -1377,6 +1549,7 @@
 
       closeEditStockInModal();
       populateDatalists();
+      renderQuickPickChips();
       renderItems();
       renderStockIn();
       renderSummary();
@@ -1452,6 +1625,7 @@
 
       closeEditStockOutModal();
       populateDatalists();
+      renderQuickPickChips();
       renderItems();
       renderStockOut();
       renderSummary();
@@ -1554,10 +1728,10 @@
       const div = document.createElement("div");
       div.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 out-row";
       div.innerHTML = `
-        <input list="itemNameList" type="text" placeholder="รายการที่เบิก" oninput="syncOutRowUnit(this)" onchange="syncOutRowUnit(this)" class="sm:col-span-5 border border-slate-300 rounded-lg px-3 py-2 text-sm out-item" required />
-        <input type="number" min="1" placeholder="จำนวน" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm out-qty" required />
-        <input type="text" placeholder="หน่วย" class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm out-unit" required />
-        <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-2 bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 rounded-lg text-sm py-2">ลบ</button>
+        <input list="itemNameList" type="text" placeholder="พิมพ์หรือเลือกชื่อรายการที่เบิก..." oninput="syncOutRowUnit(this)" onchange="syncOutRowUnit(this)" class="sm:col-span-5 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white out-item" required />
+        <input type="number" min="1" placeholder="จำนวน" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white out-qty" required />
+        <input type="text" placeholder="หน่วย" class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white out-unit" required />
+        <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-2 bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 rounded-lg text-sm py-2 font-medium">ลบ</button>
       `;
       container.appendChild(div);
     }
@@ -1708,7 +1882,6 @@
 
       const itemCat = new Map(state.items.map(i => [i.item_name, i.category]));
 
-      // แดชบอร์ดรับเข้า: หมวดหมู่ + รายการที่รับเข้ามาเยอะที่สุด
       const filteredIn = state.stockIn.filter(r => matchPeriod(r.date));
       const inCatMap = new Map(CATEGORIES.map(c => [c, 0]));
       const inItemMap = new Map();
@@ -1724,7 +1897,6 @@
       drawChart("stockInPie", "stockInPieChart", "pie", CATEGORIES, CATEGORIES.map(c => inCatMap.get(c) || 0), "ยอดรับเข้า");
       drawChart("topStockIn", "topStockInChart", "bar", topStockIn.map(x => x[0]), topStockIn.map(x => x[1]), "ยอดรับเข้า");
 
-      // แดชบอร์ดการเบิก
       const filteredOut = state.stockOut.filter(r => matchPeriod(r.date));
       const catMap = new Map(CATEGORIES.map(c => [c, 0]));
       const itemMap = new Map();
@@ -1831,7 +2003,7 @@
     // Init
     isAdmin = sessionStorage.getItem("acad_admin") === "1";
     initSignatureCanvas();
-    document.getElementById("outDate").valueAsDate = new Date();
+    initThaiDateControls();
     addOutRow();
     applyRoleUI();
     refreshAll();
