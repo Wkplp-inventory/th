@@ -21,6 +21,11 @@
     }
     .animate-pop-in { animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+
     @media print {
       body * { visibility: hidden !important; }
       #printReportModal, #printReportModal * { visibility: visible !important; }
@@ -37,6 +42,20 @@
         max-width: 100% !important;
         width: 100% !important;
         padding: 0 !important;
+      }
+      #printReportSheet table {
+        table-layout: fixed;
+        width: 100%;
+        font-size: 11px;
+      }
+      #printReportSheet th,
+      #printReportSheet td {
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+      #printReportSheet tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -336,16 +355,16 @@
           </button>
         </form>
 
-        <!-- กรอบสีส้มอำพัน: ค้นหาประวัติการเบิก + เทอม 1 / เทอม 2 / ปีการศึกษา + ปุ่มพิมพ์รายงาน -->
+        <!-- กรอบสีส้มอำพัน: ค้นหาประวัติการเบิก + ปีการศึกษา + ปุ่มพิมพ์รายงาน -->
         <div class="bg-amber-50/60 p-5 rounded-2xl shadow-md border-2 border-amber-400 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก (ชื่อ / เดือน / เทอม / ปีการศึกษา)</h3>
+              <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก (ชื่อ / เดือน / ปีการศึกษา)</h3>
               <span class="text-xs bg-amber-500 text-amber-950 px-2.5 py-0.5 rounded-full font-semibold">โซนค้นหาประวัติ</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openMonthlyOfficialReport()" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold shadow-sm">
-                พิมพ์รายงาน (ราชการ)
+                พิมพ์รายงาน (ราชการ - แนวนอน)
               </button>
               <button type="button" onclick="clearOutFilters()" class="text-xs bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg font-semibold">
                 ล้างตัวกรอง
@@ -368,9 +387,7 @@
               <option value="10">ตุลาคม</option>
               <option value="11">พฤศจิกายน</option>
               <option value="12">ธันวาคม</option>
-              <option value="TERM1">เทอม 1 (พ.ค. - ต.ค.)</option>
-              <option value="TERM2">เทอม 2 (พ.ย. - มี.ค.)</option>
-              <option value="ACADEMIC_YEAR">ปีการศึกษา (เทอม 1 และ เทอม 2)</option>
+              <option value="ACADEMIC_YEAR">ปีการศึกษา</option>
             </select>
             <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. / ปีการศึกษา (เช่น 2569)" class="sm:col-span-2 border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
@@ -452,11 +469,11 @@
 
   </main>
 
-  <!-- Official Monthly Print Report Modal -->
+  <!-- Official Print Report Modal (Landscape) -->
   <div id="printReportModal" class="hidden fixed inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-[80] overflow-y-auto" onclick="if(event.target===this)closePrintReportModal()">
-    <div id="printReportSheet" class="bg-white rounded-2xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 my-auto">
+    <div id="printReportSheet" class="bg-white rounded-2xl max-w-6xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 no-print">
-        <span class="text-sm font-bold text-indigo-900">ตัวอย่างรายงานราชการ (พร้อมสั่งพิมพ์)</span>
+        <span class="text-sm font-bold text-indigo-900">ตัวอย่างรายงานราชการ แนวนอน (พร้อมสั่งพิมพ์)</span>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.print()" class="px-4 py-2 text-sm rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-semibold">
             พิมพ์รายงาน
@@ -480,31 +497,40 @@
 
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm border border-slate-400 border-collapse">
+          <colgroup>
+            <col class="w-[6%]" />
+            <col class="w-[15%]" />
+            <col class="w-[17%]" />
+            <col class="w-[26%]" />
+            <col class="w-[8%]" />
+            <col class="w-[8%]" />
+            <col class="w-[20%]" />
+          </colgroup>
           <thead>
             <tr class="bg-slate-100 text-slate-900">
-              <th class="border border-slate-400 py-2 px-3 text-center w-14">ลำดับ</th>
-              <th class="border border-slate-400 py-2 px-3">วันที่ (พ.ศ.)</th>
-              <th class="border border-slate-400 py-2 px-3">ผู้เบิก</th>
-              <th class="border border-slate-400 py-2 px-3">รายการที่เบิก</th>
-              <th class="border border-slate-400 py-2 px-3 text-right">จำนวน</th>
-              <th class="border border-slate-400 py-2 px-3 text-center">หน่วย</th>
-              <th class="border border-slate-400 py-2 px-3">กิจกรรม / สถานที่</th>
+              <th class="border border-slate-400 py-2 px-2.5 text-center">ลำดับ</th>
+              <th class="border border-slate-400 py-2 px-2.5">วันที่ (พ.ศ.)</th>
+              <th class="border border-slate-400 py-2 px-2.5">ผู้เบิก</th>
+              <th class="border border-slate-400 py-2 px-2.5">รายการที่เบิก</th>
+              <th class="border border-slate-400 py-2 px-2.5 text-right">จำนวน</th>
+              <th class="border border-slate-400 py-2 px-2.5 text-center">หน่วย</th>
+              <th class="border border-slate-400 py-2 px-2.5">กิจกรรม / สถานที่</th>
             </tr>
           </thead>
           <tbody id="reportTableBody"></tbody>
         </table>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 text-center text-sm text-slate-800">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 text-center text-sm text-slate-800 break-inside-avoid">
         <div class="space-y-1">
           <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
           <p>(......................................................)</p>
           <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
         </div>
         <div class="space-y-1">
-          <p>ลงชื่อ......................................................ผู้รับทราบ/อนุมัติ</p>
+          <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
           <p>(......................................................)</p>
-          <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ / ผู้อำนวยการสถานศึกษา</p>
+          <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
         </div>
       </div>
     </div>
@@ -931,36 +957,18 @@
       const monthNum = Number(parts.month);
       const acadYear = getAcademicYearBE(parts);
 
-      if (periodFilter === "TERM1") {
-        // เทอม 1: พฤษภาคม (5) - ตุลาคม (10)
-        const inTerm1 = monthNum >= 5 && monthNum <= 10;
-        return inTerm1 && (!targetYear || parts.yearBE === targetYear || acadYear === targetYear);
-      }
-      if (periodFilter === "TERM2") {
-        // เทอม 2: พฤศจิกายน (11) - มีนาคม (3)
-        const inTerm2 = monthNum >= 11 || monthNum <= 3;
-        return inTerm2 && (!targetYear || acadYear === targetYear);
-      }
       if (periodFilter === "ACADEMIC_YEAR") {
-        // ปีการศึกษา: ทั้งเทอม 1 และเทอม 2 (พฤษภาคม - มีนาคม)
         const inAcademic = monthNum >= 5 || monthNum <= 3;
         return inAcademic && (!targetYear || acadYear === targetYear);
       }
 
-      // รายเดือนปกติ (01 - 12)
       return parts.month === periodFilter && (!targetYear || parts.yearBE === targetYear);
     }
 
     function buildReportPeriodLabel(periodFilter, yearBEQ) {
       const yearLabel = yearBEQ ? `ปี พ.ศ. ${yearBEQ}` : "ทุกปี พ.ศ.";
-      if (periodFilter === "TERM1") {
-        return `ประจำเทอม 1 (พฤษภาคม - ตุลาคม) ${yearBEQ ? `ปีการศึกษา ${yearBEQ}` : ""}`.trim();
-      }
-      if (periodFilter === "TERM2") {
-        return `ประจำเทอม 2 (พฤศจิกายน - มีนาคม) ${yearBEQ ? `ปีการศึกษา ${yearBEQ}` : ""}`.trim();
-      }
       if (periodFilter === "ACADEMIC_YEAR") {
-        return `ประจำปีการศึกษา (เทอม 1 และ เทอม 2) ${yearBEQ ? `${yearBEQ}` : ""}`.trim();
+        return `ประจำปีการศึกษา ${yearBEQ ? `${yearBEQ}` : "ทั้งหมด"}`.trim();
       }
       if (periodFilter && MONTH_NAMES[periodFilter]) {
         return `ประจำเดือน${MONTH_NAMES[periodFilter]} ${yearLabel}`;
@@ -1035,21 +1043,21 @@
           const unit = r.unit || getItemUnit(r.item_name) || "-";
           return `
             <tr>
-              <td class="border border-slate-400 py-2 px-3 text-center">${i + 1}</td>
-              <td class="border border-slate-400 py-2 px-3 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
-              <td class="border border-slate-400 py-2 px-3">${escapeHtml(r.requester)}</td>
-              <td class="border border-slate-400 py-2 px-3">${escapeHtml(r.item_name)}</td>
-              <td class="border border-slate-400 py-2 px-3 text-right">${Number(r.qty_out || 0)}</td>
-              <td class="border border-slate-400 py-2 px-3 text-center">${escapeHtml(unit)}</td>
-              <td class="border border-slate-400 py-2 px-3">${escapeHtml(r.activity_location)}</td>
+              <td class="border border-slate-400 py-2 px-2.5 text-center">${i + 1}</td>
+              <td class="border border-slate-400 py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
+              <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.requester)}</td>
+              <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.item_name)}</td>
+              <td class="border border-slate-400 py-2 px-2.5 text-right">${Number(r.qty_out || 0)}</td>
+              <td class="border border-slate-400 py-2 px-2.5 text-center">${escapeHtml(unit)}</td>
+              <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.activity_location)}</td>
             </tr>
           `;
         }).join("");
         tbody.innerHTML = rowsHtml + `
           <tr class="bg-slate-50 font-bold">
-            <td colspan="4" class="border border-slate-400 py-2 px-3 text-right">รวมยอดเบิกทั้งหมด (${filtered.length} รายการ)</td>
-            <td class="border border-slate-400 py-2 px-3 text-right">${totalQty}</td>
-            <td colspan="2" class="border border-slate-400 py-2 px-3"></td>
+            <td colspan="4" class="border border-slate-400 py-2 px-2.5 text-right">รวมยอดเบิกทั้งหมด (${filtered.length} รายการ)</td>
+            <td class="border border-slate-400 py-2 px-2.5 text-right">${totalQty}</td>
+            <td colspan="2" class="border border-slate-400 py-2 px-2.5"></td>
           </tr>
         `;
       }
