@@ -512,7 +512,7 @@
               <th class="border border-slate-400 py-2 px-2.5">วันที่ (พ.ศ.)</th>
               <th class="border border-slate-400 py-2 px-2.5">ผู้เบิก</th>
               <th class="border border-slate-400 py-2 px-2.5">รายการที่เบิก</th>
-              <th class="border border-slate-400 py-2 px-2.5 text-right">จำนวน</th>
+              <th class="border border-slate-400 py-2 px-2.5 text-center">จำนวน</th>
               <th class="border border-slate-400 py-2 px-2.5 text-center">หน่วย</th>
               <th class="border border-slate-400 py-2 px-2.5">กิจกรรม / สถานที่</th>
             </tr>
@@ -1047,7 +1047,7 @@
               <td class="border border-slate-400 py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
               <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.requester)}</td>
               <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.item_name)}</td>
-              <td class="border border-slate-400 py-2 px-2.5 text-right">${Number(r.qty_out || 0)}</td>
+              <td class="border border-slate-400 py-2 px-2.5 text-center">${Number(r.qty_out || 0)}</td>
               <td class="border border-slate-400 py-2 px-2.5 text-center">${escapeHtml(unit)}</td>
               <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.activity_location)}</td>
             </tr>
@@ -1056,7 +1056,7 @@
         tbody.innerHTML = rowsHtml + `
           <tr class="bg-slate-50 font-bold">
             <td colspan="4" class="border border-slate-400 py-2 px-2.5 text-right">รวมยอดเบิกทั้งหมด (${filtered.length} รายการ)</td>
-            <td class="border border-slate-400 py-2 px-2.5 text-right">${totalQty}</td>
+            <td class="border border-slate-400 py-2 px-2.5 text-center">${totalQty}</td>
             <td colspan="2" class="border border-slate-400 py-2 px-2.5"></td>
           </tr>
         `;
