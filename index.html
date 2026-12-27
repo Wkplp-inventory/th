@@ -1,3 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบพัสดุ - โรงเรียนพิษณุโลกปัญญานุกูล</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./school-logo.png?v=3" />
+  <link rel="shortcut icon" type="image/png" href="./school-logo.png?v=3" />
+  <link rel="apple-touch-icon" href="./school-logo.png?v=3" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Sarabun', sans-serif; }
+    .sig-canvas { touch-action: none; }
+
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printReportModal, #printReportModal * { visibility: visible !important; }
+      #printReportModal {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+      #printReportSheet {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+      #printReportSheet table {
+        table-layout: fixed;
+        width: 100%;
+        font-size: 11px;
+      }
+      #printReportSheet th,
+      #printReportSheet td {
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+      #printReportSheet tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-20 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <img src="./logo.png" alt="โลโก้โรงเรียนพิษณุโลกปัญญานุกูล" class="w-14 h-14 object-contain shrink-0" />
+        <div>
+          <h1 class="text-xl font-bold leading-tight">งานพัสดุ กลุ่มงานบริหารงานวิชาการ</h1>
+          <p class="text-sm text-blue-100">โรงเรียนพิษณุโลกปัญญานุกูล</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap justify-center">
+        <button onclick="switchTab('home')" class="text-sm sm:text-base bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg font-semibold">
+          หน้าแรก
+        </button>
+        <span id="roleBadge" class="text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold">
+          โหมดผู้ดูทั่วไป
+        </span>
+        <button id="adminBtn" onclick="toggleAdminModal()" class="text-sm sm:text-base bg-amber-400 hover:bg-amber-300 text-amber-950 px-4 py-2 rounded-lg font-semibold">
+          เข้าสู่ระบบแอดมิน
+        </button>
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-sm sm:text-base bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg font-semibold">
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 no-print">
+
+    <!-- หน้าแรก -->
+    <section id="tab-home" class="min-h-[68vh] flex items-center justify-center py-6">
+      <div class="w-full max-w-3xl mx-auto space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-2xl font-bold text-slate-800">ระบบจัดการพัสดุวิชาการ</h2>
+          <p class="text-sm text-slate-500">เลือกเมนูที่ต้องการใช้งาน</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-5 sm:gap-6">
+          <button type="button" onclick="switchTab('items')" class="group bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
+            <img src="./icon-items.png?v=1" alt="รายการพัสดุ" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
+            <span class="text-base sm:text-lg font-bold text-slate-800">รายการพัสดุ</span>
+          </button>
+
+          <button type="button" onclick="openAdminTab('stockin')" class="group bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
+            <img src="./icon-stockin.png?v=1" alt="รับเข้า" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
+            <span class="text-base sm:text-lg font-bold text-slate-800">รับเข้า</span>
+          </button>
+
+          <button type="button" onclick="openAdminTab('stockout')" class="group bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
+            <img src="./icon-stockout.png?v=1" alt="การเบิก" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
+            <span class="text-base sm:text-lg font-bold text-slate-800">การเบิก</span>
+          </button>
+
+          <button type="button" onclick="openAdminTab('summary')" class="group bg-white hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
+            <img src="./icon-summary.png?v=1" alt="หน้าสรุป" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
+            <span class="text-base sm:text-lg font-bold text-slate-800">หน้าสรุป</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- รายการพัสดุ -->
+    <section id="tab-items" class="hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+        <div class="flex flex-col sm:flex-row gap-2 flex-1">
+          <input id="searchItem" oninput="renderItems()" type="text" placeholder="ค้นหาชื่อรายการ หรือหมายเหตุ..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm flex-1" />
+          <select id="filterCategory" onchange="renderItems()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ALL">ทุกหมวดหมู่</option>
+            <option value="พัสดุวิชาการ">พัสดุวิชาการ</option>
+            <option value="พัสดุในชั้นเรียน">พัสดุในชั้นเรียน</option>
+            <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
+          </select>
+        </div>
+        <button onclick="refreshAll()" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">
+          รีเฟรชข้อมูล
+        </button>
+      </div>
+      <div id="itemsGallery" class="space-y-6"></div>
+    </section>
+
+    <!-- รับเข้า -->
+    <section id="tab-stockin" class="hidden space-y-4">
+      <div id="lock-stockin" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
+        สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการรับเข้าได้
+      </div>
+      <div id="panel-stockin" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">รับเข้าพัสดุ</h2>
+            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพร้อมลายเซ็นผู้รับเข้า</p>
+          </div>
+          <button onclick="openStockInModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
+            + บันทึกรับเข้า
+          </button>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-800">ค้นหาการรับเข้า</h3>
+            <button type="button" onclick="clearInFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
+              ล้างตัวกรอง
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <input id="filterInQuery" list="itemNameList" oninput="renderStockIn()" type="text" placeholder="ค้นหาชื่อรายการ หมวดหมู่ หรือผู้รับเข้า..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="filterInDate" onchange="renderStockIn()" type="date" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <select id="filterInMonth" onchange="renderStockIn()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="">ทุกเดือน</option>
+              <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option>
+              <option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option>
+              <option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+            </select>
+            <input id="filterInYearBE" oninput="renderStockIn()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <p id="inFilterSummary" class="text-xs text-slate-500"></p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="py-3 px-4">วันที่ (พ.ศ.)</th>
+                <th class="py-3 px-4">ชื่อรายการ</th>
+                <th class="py-3 px-4">หมวดหมู่</th>
+                <th class="py-3 px-4 text-right">ยอดรับเข้า</th>
+                <th class="py-3 px-4 text-center">หน่วย</th>
+                <th class="py-3 px-4">รูปภาพ</th>
+                <th class="py-3 px-4">ผู้รับเข้า</th>
+                <th class="py-3 px-4">ลายเซ็น</th>
+              </tr>
+            </thead>
+            <tbody id="stockInBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- การเบิก -->
+    <section id="tab-stockout" class="hidden space-y-5">
+      <div id="lock-stockout" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
+        สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการเบิกได้
+      </div>
+      <div id="panel-stockout" class="hidden space-y-5">
+        <form onsubmit="submitStockOut(event)" class="bg-purple-50/55 p-6 rounded-2xl shadow-md border-2 border-purple-500 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-purple-950">บันทึกการเบิกพัสดุ</h2>
+              <p class="text-xs text-purple-700">1. วันที่แบบไทย → 2. เลือกรายชื่อผู้เบิก → 3. กิจกรรม/สถานที่ → 4. รายการที่เบิก</p>
+            </div>
+            <span class="text-xs bg-purple-600 text-white px-3 py-1 rounded-full font-semibold">โซนบันทึกการเบิก</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white/95 p-3.5 rounded-xl border border-purple-300 space-y-2">
+              <label class="block text-xs font-bold text-purple-950">1. วันที่การเบิก (วัน เดือน ปี พ.ศ.)</label>
+              <input id="outDate" type="hidden" required />
+              <input id="outDateThaiDisplay" type="text" readonly class="w-full border border-purple-300 bg-purple-50 rounded-lg px-3 py-2 text-sm font-bold text-purple-950" />
+              <div class="grid grid-cols-3 gap-1.5">
+                <select id="outThaiDay" onchange="applyThaiDateSelects()" class="border border-purple-300 rounded-lg px-2 py-1.5 text-xs bg-white"></select>
+                <select id="outThaiMonth" onchange="applyThaiDateSelects()" class="border border-purple-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                  <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option>
+                  <option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option>
+                  <option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+                </select>
+                <select id="outThaiYearBE" onchange="applyThaiDateSelects()" class="border border-purple-300 rounded-lg px-2 py-1.5 text-xs bg-white"></select>
+              </div>
+            </div>
+
+            <div class="bg-white/95 p-3.5 rounded-xl border border-purple-300 space-y-2">
+              <label class="block text-xs font-bold text-purple-950">2. รายชื่อผู้เบิก</label>
+              <input id="outRequester" list="requesterList" type="text" placeholder="พิมพ์ชื่อผู้เบิก หรือกดเลือกด้านล่าง..." class="w-full border border-purple-300 rounded-lg px-3 py-2 text-sm bg-white" required />
+              <div id="requesterQuickChips" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pt-0.5"></div>
+            </div>
+
+            <div class="bg-white/95 p-3.5 rounded-xl border border-purple-300 space-y-2">
+              <label class="block text-xs font-bold text-purple-950">3. กิจกรรม หรือสถานที่ที่นำไปใช้</label>
+              <input id="outPlace" type="text" placeholder="เช่น ห้องเรียน ป.5 / โครงการ..." class="w-full border border-purple-300 rounded-lg px-3 py-2 text-sm bg-white" required />
+              <p class="text-[11px] text-slate-500">ระบุห้องเรียน ฐานเรียนรู้ หรือชื่องาน/กิจกรรม</p>
+            </div>
+          </div>
+
+          <div class="bg-white/95 p-4 rounded-xl border border-purple-300 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-sm font-bold text-purple-950">4. รายการที่เบิก</span>
+              <button type="button" onclick="addOutRow()" class="text-xs bg-purple-600 text-white hover:bg-purple-700 px-3.5 py-2 rounded-lg font-semibold">+ เพิ่มรายการ</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-purple-50 border border-purple-200 rounded-lg p-2">
+              <span class="text-xs font-semibold text-purple-900 mr-1">ตัวช่วยเลือกพัสดุ:</span>
+              <div id="itemQuickChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="outRows" class="space-y-2"></div>
+          </div>
+
+          <button type="submit" class="bg-purple-700 hover:bg-purple-800 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm">
+            บันทึกการเบิกทั้งหมด
+          </button>
+        </form>
+
+        <div class="bg-amber-50/60 p-5 rounded-2xl shadow-md border-2 border-amber-400 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
+            <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openMonthlyOfficialReport('stockout')" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold">
+                พิมพ์รายงาน (ราชการ - แนวนอน)
+              </button>
+              <button type="button" onclick="clearOutFilters()" class="text-xs bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg font-semibold">
+                ล้างตัวกรอง
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <input id="filterOutName" list="requesterList" oninput="renderStockOut()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="sm:col-span-2 border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
+            <select id="filterOutMonth" onchange="renderStockOut()" class="border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="">ทุกเดือน</option>
+              <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option>
+              <option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option>
+              <option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+              <option value="TERM_1">เทอม 1 (พ.ค. - ต.ค.)</option>
+              <option value="TERM_2">เทอม 2 (พ.ย. - มี.ค.)</option>
+              <option value="ACADEMIC_YEAR">ตลอดปีการศึกษา (พ.ค. - มี.ค.)</option>
+            </select>
+            <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. / ปีการศึกษา (เช่น 2569)" class="sm:col-span-2 border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
+          </div>
+          <p id="outFilterSummary" class="text-xs font-medium text-amber-900"></p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="py-3 px-4">วันที่ (พ.ศ.)</th>
+                <th class="py-3 px-4">ผู้เบิก</th>
+                <th class="py-3 px-4">รายการที่เบิก</th>
+                <th class="py-3 px-4 text-right">จำนวน</th>
+                <th class="py-3 px-4 text-center">หน่วย</th>
+                <th class="py-3 px-4">กิจกรรม / สถานที่</th>
+              </tr>
+            </thead>
+            <tbody id="stockOutBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าสรุป -->
+    <section id="tab-summary" class="hidden space-y-5">
+      <div id="lock-summary" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
+        สิทธิ์แอดมินเท่านั้นที่สามารถดูและจัดการหน้าสรุปได้
+      </div>
+      <div id="panel-summary" class="hidden space-y-5">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap gap-3 items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">แดชบอร์ดสรุปภาพรวมพัสดุ</h2>
+            <p id="summarySubtitle" class="text-xs text-slate-500">แสดงข้อมูลประจำทุกเดือน ทุกปี พ.ศ.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="summaryMonth" onchange="renderSummary()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
+              <option value="">ทุกเดือน</option>
+              <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option>
+              <option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option>
+              <option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+              <option value="TERM_1">เทอม 1 (พ.ค. - ต.ค.)</option>
+              <option value="TERM_2">เทอม 2 (พ.ย. - มี.ค.)</option>
+              <option value="ACADEMIC_YEAR">ตลอดปีการศึกษา (พ.ค. - มี.ค.)</option>
+            </select>
+            <input id="summaryYearBE" oninput="renderSummary()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. / ปีการศึกษา (เช่น 2569)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm w-56 bg-slate-50" />
+            <button type="button" onclick="openMonthlyOfficialReport('summary')" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm">
+              พิมพ์รายงาน (ราชการ - แนวนอน)
+            </button>
+            <button onclick="clearMonthFilter()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-semibold">
+              ล้างตัวกรอง
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 rounded-2xl shadow-md space-y-1">
+            <p class="text-xs text-emerald-100">รายการรับเข้าทั้งหมด</p>
+            <p id="kpiInCount" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-gradient-to-br from-indigo-500 to-blue-600 text-white p-5 rounded-2xl shadow-md space-y-1">
+            <p class="text-xs text-indigo-100">รายการเบิกทั้งหมด</p>
+            <p id="kpiOutCount" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white p-5 rounded-2xl shadow-md space-y-1">
+            <p class="text-xs text-purple-100">ยอดเบิกรวม</p>
+            <p id="kpiOutQty" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white p-5 rounded-2xl shadow-md space-y-1">
+            <p class="text-xs text-amber-100">ผู้เบิกทั้งหมด</p>
+            <p id="kpiRequesterCount" class="text-3xl font-bold">0</p>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-indigo-50 border border-rose-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">สรุปสถานที่ / กิจกรรมยอดนิยม</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">สถานที่หรือกิจกรรมที่ถูกเบิกไปใช้มากที่สุด (3 อันดับแรก)</h3>
+            </div>
+            <p id="topPlaceDetail" class="text-xs text-slate-600">ยังไม่มีข้อมูลการเบิกในช่วงที่เลือก</p>
+          </div>
+          <div id="topPlaceRankList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">สัดส่วนการรับเข้าตามหมวดหมู่</h3>
+              <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">หน่วย: รายการ</span>
+            </div>
+            <div class="relative flex-1 min-h-[260px]"><canvas id="stockInPieChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">5 อันดับรายการที่รับเข้าบ่อยที่สุด</h3>
+              <span class="text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 rounded-full">หน่วย: รายการ</span>
+            </div>
+            <div class="relative flex-1 min-h-[260px]"><canvas id="topStockInChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">สัดส่วนการเบิกตามหมวดหมู่</h3>
+              <span class="text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span>
+            </div>
+            <div class="relative flex-1 min-h-[260px]"><canvas id="pieChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">5 อันดับรายการที่ถูกเบิกมากที่สุด</h3>
+              <span class="text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span>
+            </div>
+            <div class="relative flex-1 min-h-[260px]"><canvas id="topItemsChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">3 อันดับสถานที่ / กิจกรรมที่ถูกเบิกมากที่สุด</h3>
+              <span class="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">หน่วย: ครั้ง</span>
+            </div>
+            <div class="relative flex-1 min-h-[260px]"><canvas id="topPlacesChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">10 อันดับสรุปยอดเบิกตามรายชื่อผู้เบิก</h3>
+              <span class="text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span>
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+              <input id="summaryRequesterSearch" list="requesterList" oninput="renderSummary()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50" />
+              <button type="button" onclick="clearSummaryRequesterSearch()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl font-semibold">ล้างชื่อ</button>
+            </div>
+            <div class="relative flex-1 min-h-[260px]"><canvas id="requesterChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal รายงานราชการ แนวนอน -->
+  <div id="printReportModal" class="hidden fixed inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-[80] overflow-y-auto" onclick="if(event.target===this)closePrintReportModal()">
+    <div id="printReportSheet" class="bg-white rounded-2xl max-w-6xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 no-print">
+        <span id="reportModalTitle" class="text-sm font-bold text-indigo-900">ตัวอย่างรายงานราชการ แนวนอน</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 text-sm rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-semibold">พิมพ์รายงาน</button>
+          <button type="button" onclick="closePrintReportModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ปิด</button>
+        </div>
+      </div>
+
+      <div class="text-center space-y-1.5">
+        <img src="./logo.png" alt="ตราโรงเรียนพิษณุโลกปัญญานุกูล" class="w-20 h-20 object-contain mx-auto mb-1" />
+        <h2 id="reportHeadingText" class="text-xl font-bold text-slate-900">รายงานสรุปการเบิกพัสดุ</h2>
+        <p class="text-sm font-semibold text-slate-700">งานพัสดุ กลุ่มงานบริหารงานวิชาการ โรงเรียนพิษณุโลกปัญญานุกูล</p>
+        <p id="reportPeriodText" class="text-sm font-semibold text-slate-700"></p>
+      </div>
+
+      <div id="reportSummaryBox" class="hidden grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">รายการรับเข้า</div><div id="reportInCount" class="text-lg font-bold">0</div></div>
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ครั้งที่เบิก</div><div id="reportOutCount" class="text-lg font-bold">0</div></div>
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ยอดเบิกรวม</div><div id="reportOutQty" class="text-lg font-bold">0</div></div>
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ผู้เบิก (คน)</div><div id="reportReqCount" class="text-lg font-bold">0</div></div>
+      </div>
+
+      <div id="reportTopPlacesBox" class="hidden border border-slate-400 rounded-lg p-3 bg-slate-50/70 text-xs text-slate-800">
+        <span class="font-bold">3 อันดับสถานที่/กิจกรรมที่ถูกเบิกมากที่สุด:</span>
+        <span id="reportTopPlacesText" class="ml-1">-</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border border-slate-400 border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-900">
+              <th class="border border-slate-400 py-2 px-2.5 text-center w-[6%]">ลำดับ</th>
+              <th class="border border-slate-400 py-2 px-2.5 w-[15%]">วันที่ (พ.ศ.)</th>
+              <th class="border border-slate-400 py-2 px-2.5 w-[17%]">ผู้เบิก</th>
+              <th class="border border-slate-400 py-2 px-2.5 w-[26%]">รายการที่เบิก</th>
+              <th class="border border-slate-400 py-2 px-2.5 text-center w-[8%]">จำนวน</th>
+              <th class="border border-slate-400 py-2 px-2.5 text-center w-[8%]">หน่วย</th>
+              <th class="border border-slate-400 py-2 px-2.5 w-[20%]">กิจกรรม / สถานที่</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 text-center text-sm text-slate-800 break-inside-avoid">
+        <div class="space-y-1">
+          <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
+          <p>(......................................................)</p>
+          <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
+        </div>
+        <div class="space-y-1">
+          <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
+          <p>(......................................................)</p>
+          <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal รับเข้า -->
+  <div id="stockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto no-print">
+    <div class="bg-white rounded-xl max-w-xl w-full overflow-hidden shadow-xl my-auto">
+      <div class="bg-emerald-700 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold">บันทึกรับเข้า</h3>
+        <button type="button" onclick="closeStockInModal()" class="text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitStockIn(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-600 mb-1">วันที่</label><input id="inDate" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">ผู้รับเข้า</label><input id="inReceiver" list="requesterList" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">ชื่อรายการ</label><input id="inName" list="itemNameList" type="text" oninput="syncCategoryFromItem('in')" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">หมวดหมู่</label>
+            <select id="inCategory" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" required>
+              <option value="พัสดุวิชาการ">พัสดุวิชาการ</option>
+              <option value="พัสดุในชั้นเรียน">พัสดุในชั้นเรียน</option>
+              <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
+            </select>
+          </div>
+          <div><label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label><input id="inQty" type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">หน่วย</label><input id="inUnit" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div class="sm:col-span-2 space-y-2 bg-slate-50 p-3 rounded-lg border">
+            <input id="inImage" type="text" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-semibold">ลายเซ็นผู้รับเข้า</label>
+            <button type="button" onclick="clearSignature()" class="text-xs text-rose-600">ล้างลายเซ็น</button>
+          </div>
+          <canvas id="signatureCanvas" width="460" height="140" class="sig-canvas w-full h-36 border rounded-lg bg-slate-50"></canvas>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeStockInModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-emerald-700 text-white font-semibold">บันทึกรับเข้า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ล็อกอินแอดมิน -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold">เข้าสู่ระบบแอดมิน</h3>
+      <input id="adminPass" type="password" placeholder="รหัสผ่านแอดมิน" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="toggleAdminModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+        <button onclick="loginAdmin()" class="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white font-semibold">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="itemNameList"></datalist>
+  <datalist id="requesterList"></datalist>
+
+  <script>
+    const ADMIN_PASSCODE = "WK_plp";
+    const DEFAULT_ITEM_IMAGE = "./stockin-default.jpg";
+    const REQUESTER_PRESETS = ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"];
+    const CATEGORIES = ["พัสดุวิชาการ", "พัสดุในชั้นเรียน", "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน"];
+    const CATEGORY_BADGE_CLASSES = {
+      "พัสดุวิชาการ": "bg-blue-100 text-blue-800 border border-blue-200",
+      "พัสดุในชั้นเรียน": "bg-emerald-100 text-emerald-800 border border-emerald-200",
+      "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน": "bg-purple-100 text-purple-800 border border-purple-200"
+    };
+    const MONTH_NAMES = {
+      "01":"มกราคม","02":"กุมภาพันธ์","03":"มีนาคม","04":"เมษายน","05":"พฤษภาคม","06":"มิถุนายน",
+      "07":"กรกฎาคม","08":"สิงหาคม","09":"กันยายน","10":"ตุลาคม","11":"พฤศจิกายน","12":"ธันวาคม"
+    };
+
+    let isAdmin = false, charts = {}, isDrawing = false, hasSignature = false, balanceLookup = new Map();
+    let state = {
+      items: [
+        { item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", unit: "รีม", note_red: "เหลือเฉพาะล็อตสุดท้าย", image_url: DEFAULT_ITEM_IMAGE },
+        { item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", unit: "ด้าม", note_red: "หมดชั่วคราว", image_url: DEFAULT_ITEM_IMAGE },
+        { item_name: "กระดาษโปสเตอร์สี", category: "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน", unit: "แผ่น", note_red: "รอเบิกงบเพิ่ม", image_url: DEFAULT_ITEM_IMAGE }
+      ],
+      stockIn: [
+        { in_id: "IN-1", date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", qty_in: 50, unit: "รีม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี", signature_data: "" },
+        { in_id: "IN-2", date: "2026-12-01", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", qty_in: 6, unit: "ด้าม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
+      ],
+      stockOut: [
+        { batch_id: "OUT-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
+        { batch_id: "OUT-2", date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
+      ],
+      users: [...REQUESTER_PRESETS]
+    };
+
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function escapeAttr(s) { return escapeHtml(s); }
     function getCategoryBadgeClass(cat) { return CATEGORY_BADGE_CLASSES[cat] || "bg-slate-100 text-slate-700 border border-slate-200"; }
@@ -10,6 +581,102 @@
       const found = state.items.find(i => i.item_name === n?.value.trim());
       if (found && c) c.value = found.category;
     }
+
+    function parseDateParts(dateStr) {
+      const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      const yearNum = Number(m[1]);
+      return { yearCE: yearNum, yearBE: yearNum >= 2400 ? yearNum : yearNum + 543, month: m[2], day: m[3] };
+    }
+    function formatThaiDateBE(dateStr) {
+      const p = parseDateParts(dateStr);
+      return p ? `${Number(p.day)} ${MONTH_NAMES[p.month] || p.month} ${p.yearBE}` : String(dateStr || "-");
+    }
+    function getAcademicYearBE(parts) {
+      if (!parts) return null;
+      const m = Number(parts.month);
+      if (m >= 5 && m <= 12) return parts.yearBE;
+      if (m >= 1 && m <= 3) return parts.yearBE - 1;
+      return null;
+    }
+    function matchesStockOutPeriod(dateStr, periodFilter, yearBEQ) {
+      const parts = parseDateParts(dateStr);
+      const targetYear = yearBEQ ? Number(yearBEQ) : null;
+      if (!periodFilter) return !targetYear || (parts && parts.yearBE === targetYear);
+      if (!parts) return false;
+      const m = Number(parts.month);
+      const acadYear = getAcademicYearBE(parts);
+      if (periodFilter === "TERM_1") return (m >= 5 && m <= 10) && (!targetYear || parts.yearBE === targetYear);
+      if (periodFilter === "TERM_2") return (m >= 11 || m <= 3) && (!targetYear || acadYear === targetYear);
+      if (periodFilter === "ACADEMIC_YEAR") return (acadYear !== null) && (!targetYear || acadYear === targetYear);
+      return parts.month === periodFilter && (!targetYear || parts.yearBE === targetYear);
+    }
+    function buildReportPeriodLabel(periodFilter, yearBEQ) {
+      const y = yearBEQ ? `ปี พ.ศ. ${yearBEQ}` : "ทุกปี พ.ศ.";
+      if (periodFilter === "TERM_1") return `เทอม 1 (พฤษภาคม - ตุลาคม) ${y}`;
+      if (periodFilter === "TERM_2") return `เทอม 2 (พฤศจิกายน - มีนาคม) ปีการศึกษา ${yearBEQ || "ทั้งหมด"}`;
+      if (periodFilter === "ACADEMIC_YEAR") return `ตลอดปีการศึกษา (พฤษภาคม - มีนาคม) ${yearBEQ || "ทั้งหมด"}`;
+      if (periodFilter && MONTH_NAMES[periodFilter]) return `ประจำเดือน${MONTH_NAMES[periodFilter]} ${y}`;
+      return `ประจำทุกเดือน ${y}`;
+    }
+
+    function openMonthlyOfficialReport(source = "stockout") {
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const isSummary = source === "summary";
+      const nameQ = (isSummary ? document.getElementById("summaryRequesterSearch")?.value : document.getElementById("filterOutName")?.value || "").trim();
+      const periodQ = (isSummary ? document.getElementById("summaryMonth")?.value : document.getElementById("filterOutMonth")?.value || "");
+      const yearBEQ = (isSummary ? document.getElementById("summaryYearBE")?.value : document.getElementById("filterOutYearBE")?.value || "").trim();
+
+      const filtered = state.stockOut.filter(r =>
+        (!nameQ || String(r.requester || "").toLowerCase().includes(nameQ.toLowerCase())) &&
+        matchesStockOutPeriod(r.date, periodQ, yearBEQ)
+      );
+
+      document.getElementById("reportModalTitle").textContent = isSummary ? "ตัวอย่างรายงานราชการ แนวนอน (จากหน้าสรุป)" : "ตัวอย่างรายงานราชการ แนวนอน (จากประวัติการเบิก)";
+      document.getElementById("reportHeadingText").textContent = isSummary ? "รายงานสรุปภาพรวมและการเบิกพัสดุ" : "รายงานสรุปการเบิกพัสดุ";
+      document.getElementById("reportPeriodText").textContent = `${buildReportPeriodLabel(periodQ, yearBEQ)}${nameQ ? ` | ผู้เบิก: ${nameQ}` : ""}`;
+
+      const box = document.getElementById("reportSummaryBox");
+      const placesBox = document.getElementById("reportTopPlacesBox");
+      if (isSummary) {
+        const filteredIn = state.stockIn.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
+        const totalOutQty = filtered.reduce((s, r) => s + Number(r.qty_out || 0), 0);
+        const reqSet = new Set(filtered.map(r => r.requester).filter(Boolean));
+        const placeMap = new Map();
+        filtered.forEach(r => { const p = (r.activity_location || "ไม่ระบุ").trim(); placeMap.set(p, (placeMap.get(p) || 0) + 1); });
+        const top3 = [...placeMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+        document.getElementById("reportInCount").textContent = filteredIn.length.toLocaleString("th-TH");
+        document.getElementById("reportOutCount").textContent = filtered.length.toLocaleString("th-TH");
+        document.getElementById("reportOutQty").textContent = totalOutQty.toLocaleString("th-TH");
+        document.getElementById("reportReqCount").textContent = reqSet.size.toLocaleString("th-TH");
+        document.getElementById("reportTopPlacesText").textContent = top3.length ? top3.map(([p, c], i) => `${i + 1}. ${p} (${c} ครั้ง)`).join(" | ") : "ไม่มีข้อมูล";
+        box.classList.remove("hidden"); box.classList.add("grid");
+        placesBox.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden"); box.classList.remove("grid");
+        placesBox.classList.add("hidden");
+      }
+
+      const tbody = document.getElementById("reportTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="border border-slate-400 py-5 px-3 text-center text-slate-500">ไม่พบข้อมูลการเบิกตามเงื่อนไขที่ค้นหา</td></tr>`;
+      } else {
+        const totalQty = filtered.reduce((s, r) => s + Number(r.qty_out || 0), 0);
+        tbody.innerHTML = filtered.map((r, i) => `
+          <tr>
+            <td class="border border-slate-400 py-2 px-2.5 text-center">${i + 1}</td>
+            <td class="border border-slate-400 py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
+            <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.requester)}</td>
+            <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.item_name)}</td>
+            <td class="border border-slate-400 py-2 px-2.5 text-center">${Number(r.qty_out || 0)}</td>
+            <td class="border border-slate-400 py-2 px-2.5 text-center">${escapeHtml(r.unit || "-")}</td>
+            <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.activity_location)}</td>
+          </tr>
+        `).join("") + `<tr class="bg-slate-50 font-bold"><td colspan="4" class="border border-slate-400 py-2 px-2.5 text-right">รวมยอดเบิกทั้งหมด (${filtered.length} รายการ)</td><td class="border border-slate-400 py-2 px-2.5 text-center">${totalQty}</td><td colspan="2" class="border border-slate-400 py-2 px-2.5"></td></tr>`;
+      }
+      document.getElementById("printReportModal").classList.remove("hidden");
+    }
+    function closePrintReportModal() { document.getElementById("printReportModal").classList.add("hidden"); }
 
     function initThaiDateControls() {
       const d = document.getElementById("outThaiDay"), y = document.getElementById("outThaiYearBE");
