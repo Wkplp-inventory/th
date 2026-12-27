@@ -23,32 +23,39 @@
 
     @media print {
       body * { visibility: hidden !important; }
-      #printReportModal, #printReportModal * { visibility: visible !important; }
-      #printReportModal {
+      body[data-print-target="summary"] #printSummaryModal,
+      body[data-print-target="summary"] #printSummaryModal * {
+        visibility: visible !important;
+      }
+      body[data-print-target="stockout"] #printReportModal,
+      body[data-print-target="stockout"] #printReportModal * {
+        visibility: visible !important;
+      }
+      #printSummaryModal, #printReportModal {
         position: static !important;
         background: #fff !important;
         padding: 0 !important;
         overflow: visible !important;
       }
       .no-print { display: none !important; }
-      #printReportSheet {
+      #printSummarySheet, #printReportSheet {
         box-shadow: none !important;
         border: none !important;
         max-width: 100% !important;
         width: 100% !important;
         padding: 0 !important;
       }
-      #printReportSheet table {
+      #printSummarySheet table, #printReportSheet table {
         table-layout: fixed;
         width: 100%;
         font-size: 11px;
       }
-      #printReportSheet th,
-      #printReportSheet td {
+      #printSummarySheet th, #printSummarySheet td,
+      #printReportSheet th, #printReportSheet td {
         word-break: break-word;
         overflow-wrap: anywhere;
       }
-      #printReportSheet tr {
+      #printSummarySheet tr, #printReportSheet tr {
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -259,8 +266,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
             <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openMonthlyOfficialReport('stockout')" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold">
-                พิมพ์รายงาน (ราชการ - แนวนอน)
+              <button type="button" onclick="openStockOutOfficialReport()" class="text-xs bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-lg font-semibold">
+                พิมพ์รายงานการเบิก (ราชการ)
               </button>
               <button type="button" onclick="clearOutFilters()" class="text-xs bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg font-semibold">
                 ล้างตัวกรอง
@@ -323,8 +330,8 @@
               <option value="ACADEMIC_YEAR">ตลอดปีการศึกษา (พ.ค. - มี.ค.)</option>
             </select>
             <input id="summaryYearBE" oninput="renderSummary()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. / ปีการศึกษา (เช่น 2569)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm w-56 bg-slate-50" />
-            <button type="button" onclick="openMonthlyOfficialReport('summary')" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm">
-              พิมพ์รายงาน (ราชการ - แนวนอน)
+            <button type="button" onclick="openSummaryOfficialReport()" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm">
+              พิมพ์รายงานสรุป (ราชการ - มีตราโรงเรียน)
             </button>
             <button onclick="clearMonthFilter()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-semibold">
               ล้างตัวกรอง
@@ -404,7 +411,7 @@
           <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 class="font-bold text-slate-800 text-sm sm:text-base">10 อันดับสรุปยอดเบิกตามรายชื่อผู้เบิก</h3>
-              <span class="text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span>
+              <span class="text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">หน่วย: ครั้ง</span>
             </div>
             <div class="flex items-center gap-2 mb-3">
               <input id="summaryRequesterSearch" list="requesterList" oninput="renderSummary()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50" />
@@ -418,34 +425,106 @@
 
   </main>
 
-  <!-- Modal รายงานราชการ แนวนอน -->
+  <!-- Modal 1: รายงานสรุป (สำหรับหน้าสรุปโดยเฉพาะ - มีตราโรงเรียน) -->
+  <div id="printSummaryModal" class="hidden fixed inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-[85] overflow-y-auto" onclick="if(event.target===this)closeSummaryReportModal()">
+    <div id="printSummarySheet" class="bg-white rounded-2xl max-w-6xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 no-print">
+        <span class="text-sm font-bold text-indigo-900">ตัวอย่างรายงานสรุปภาพรวม (แบบราชการ แนวนอน - แยกเฉพาะหน้าสรุป)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="triggerPrint('summary')" class="px-4 py-2 text-sm rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-semibold">พิมพ์รายงานสรุป</button>
+          <button type="button" onclick="closeSummaryReportModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ปิด</button>
+        </div>
+      </div>
+
+      <div class="text-center space-y-1">
+        <img src="./logo.png" alt="ตราโรงเรียนพิษณุโลกปัญญานุกูล" class="w-20 h-20 object-contain mx-auto mb-1" />
+        <h2 class="text-xl font-bold text-slate-900">รายงานสรุปภาพรวมงานพัสดุวิชาการ</h2>
+        <p class="text-sm font-semibold text-slate-700">งานพัสดุ กลุ่มงานบริหารงานวิชาการ โรงเรียนพิษณุโลกปัญญานุกูล</p>
+        <p id="sumReportPeriodText" class="text-sm font-semibold text-slate-700"></p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">รายการรับเข้าทั้งหมด</div><div id="sumReportInCount" class="text-lg font-bold">0</div></div>
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">จำนวนครั้งที่เบิกทั้งหมด</div><div id="sumReportOutCount" class="text-lg font-bold">0</div></div>
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ยอดเบิกรวม (หน่วย)</div><div id="sumReportOutQty" class="text-lg font-bold">0</div></div>
+        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">จำนวนผู้เบิก (คน)</div><div id="sumReportReqCount" class="text-lg font-bold">0</div></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="border border-slate-400 rounded-lg overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-400 px-3 py-1.5 font-bold text-xs text-slate-900">3 อันดับสถานที่/กิจกรรม</div>
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border-b border-r border-slate-300 py-1 px-2 text-center w-[15%]">ที่</th>
+                <th class="border-b border-r border-slate-300 py-1 px-2 text-left">สถานที่ / กิจกรรม</th>
+                <th class="border-b border-slate-300 py-1 px-2 text-center w-[22%]">ครั้ง</th>
+              </tr>
+            </thead>
+            <tbody id="sumReportTopPlacesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="border border-slate-400 rounded-lg overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-400 px-3 py-1.5 font-bold text-xs text-slate-900">10 อันดับผู้เบิก (นับเป็นครั้ง)</div>
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border-b border-r border-slate-300 py-1 px-2 text-center w-[15%]">ที่</th>
+                <th class="border-b border-r border-slate-300 py-1 px-2 text-left">รายชื่อผู้เบิก</th>
+                <th class="border-b border-slate-300 py-1 px-2 text-center w-[22%]">ครั้ง</th>
+              </tr>
+            </thead>
+            <tbody id="sumReportTopReqsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="border border-slate-400 rounded-lg overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-400 px-3 py-1.5 font-bold text-xs text-slate-900">5 อันดับพัสดุที่เบิกมากที่สุด</div>
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-50">
+                <th class="border-b border-r border-slate-300 py-1 px-2 text-center w-[15%]">ที่</th>
+                <th class="border-b border-r border-slate-300 py-1 px-2 text-left">ชื่อรายการ</th>
+                <th class="border-b border-slate-300 py-1 px-2 text-center w-[22%]">หน่วย</th>
+              </tr>
+            </thead>
+            <tbody id="sumReportTopItemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 text-center text-sm text-slate-800 break-inside-avoid">
+        <div class="space-y-1">
+          <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
+          <p>(......................................................)</p>
+          <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
+        </div>
+        <div class="space-y-1">
+          <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
+          <p>(......................................................)</p>
+          <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: รายงานการเบิก (สำหรับหน้าการเบิกโดยเฉพาะ) -->
   <div id="printReportModal" class="hidden fixed inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-[80] overflow-y-auto" onclick="if(event.target===this)closePrintReportModal()">
     <div id="printReportSheet" class="bg-white rounded-2xl max-w-6xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 no-print">
-        <span id="reportModalTitle" class="text-sm font-bold text-indigo-900">ตัวอย่างรายงานราชการ แนวนอน</span>
+        <span class="text-sm font-bold text-amber-900">ตัวอย่างรายงานประวัติการเบิกพัสดุ (แบบราชการ แนวนอน)</span>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.print()" class="px-4 py-2 text-sm rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-semibold">พิมพ์รายงาน</button>
+          <button type="button" onclick="triggerPrint('stockout')" class="px-4 py-2 text-sm rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">พิมพ์รายงานการเบิก</button>
           <button type="button" onclick="closePrintReportModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ปิด</button>
         </div>
       </div>
 
       <div class="text-center space-y-1.5">
         <img src="./logo.png" alt="ตราโรงเรียนพิษณุโลกปัญญานุกูล" class="w-20 h-20 object-contain mx-auto mb-1" />
-        <h2 id="reportHeadingText" class="text-xl font-bold text-slate-900">รายงานสรุปการเบิกพัสดุ</h2>
+        <h2 class="text-xl font-bold text-slate-900">รายงานประวัติการเบิกพัสดุ</h2>
         <p class="text-sm font-semibold text-slate-700">งานพัสดุ กลุ่มงานบริหารงานวิชาการ โรงเรียนพิษณุโลกปัญญานุกูล</p>
         <p id="reportPeriodText" class="text-sm font-semibold text-slate-700"></p>
-      </div>
-
-      <div id="reportSummaryBox" class="hidden grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">รายการรับเข้า</div><div id="reportInCount" class="text-lg font-bold">0</div></div>
-        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ครั้งที่เบิก</div><div id="reportOutCount" class="text-lg font-bold">0</div></div>
-        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ยอดเบิกรวม</div><div id="reportOutQty" class="text-lg font-bold">0</div></div>
-        <div class="border border-slate-400 rounded-lg p-2.5 bg-slate-50"><div class="text-xs text-slate-600">ผู้เบิก (คน)</div><div id="reportReqCount" class="text-lg font-bold">0</div></div>
-      </div>
-
-      <div id="reportTopPlacesBox" class="hidden border border-slate-400 rounded-lg p-3 bg-slate-50/70 text-xs text-slate-800">
-        <span class="font-bold">3 อันดับสถานที่/กิจกรรมที่ถูกเบิกมากที่สุด:</span>
-        <span id="reportTopPlacesText" class="ml-1">-</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -564,7 +643,8 @@
       ],
       stockOut: [
         { batch_id: "OUT-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
-        { batch_id: "OUT-2", date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
+        { batch_id: "OUT-2", date: "2026-12-06", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", qty_out: 6, unit: "ด้าม" },
+        { batch_id: "OUT-3", date: "2026-11-18", requester: "ครูวิไล สอนเก่ง", activity_location: "ฐานการเรียนรู้วิชาการ", item_name: "กระดาษโปสเตอร์สี", qty_out: 12, unit: "แผ่น" }
       ],
       users: [...REQUESTER_PRESETS]
     };
@@ -620,43 +700,72 @@
       return `ประจำทุกเดือน ${y}`;
     }
 
-    function openMonthlyOfficialReport(source = "stockout") {
+    function triggerPrint(target) {
+      document.body.setAttribute("data-print-target", target);
+      window.print();
+    }
+
+    // พิมพ์รายงานเฉพาะหน้าสรุป
+    function openSummaryOfficialReport() {
       if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
-      const isSummary = source === "summary";
-      const nameQ = (isSummary ? document.getElementById("summaryRequesterSearch")?.value : document.getElementById("filterOutName")?.value || "").trim();
-      const periodQ = (isSummary ? document.getElementById("summaryMonth")?.value : document.getElementById("filterOutMonth")?.value || "");
-      const yearBEQ = (isSummary ? document.getElementById("summaryYearBE")?.value : document.getElementById("filterOutYearBE")?.value || "").trim();
+      const periodQ = document.getElementById("summaryMonth").value;
+      const yearBEQ = (document.getElementById("summaryYearBE").value || "").trim();
+      const reqQ = (document.getElementById("summaryRequesterSearch")?.value || "").trim().toLowerCase();
+
+      const filteredIn = state.stockIn.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
+      const filteredOut = state.stockOut.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
+
+      const placeMap = new Map(), reqCountMap = new Map(), itemMap = new Map();
+      let totalOutQty = 0;
+      filteredOut.forEach(r => {
+        const q = Number(r.qty_out || 0);
+        totalOutQty += q;
+        const p = (r.activity_location || "ไม่ระบุ").trim();
+        placeMap.set(p, (placeMap.get(p) || 0) + 1);
+        const rn = (r.requester || "ไม่ระบุ").trim();
+        reqCountMap.set(rn, (reqCountMap.get(rn) || 0) + 1);
+        itemMap.set(r.item_name, (itemMap.get(r.item_name) || 0) + q);
+      });
+
+      const top3Places = [...placeMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const top10Reqs = [...reqCountMap.entries()].filter(([n]) => !reqQ || n.toLowerCase().includes(reqQ)).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const top5Items = [...itemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      document.getElementById("sumReportPeriodText").textContent = `${buildReportPeriodLabel(periodQ, yearBEQ)}${reqQ ? ` | ค้นหาผู้เบิก: ${reqQ}` : ""}`;
+      document.getElementById("sumReportInCount").textContent = filteredIn.length.toLocaleString("th-TH");
+      document.getElementById("sumReportOutCount").textContent = filteredOut.length.toLocaleString("th-TH");
+      document.getElementById("sumReportOutQty").textContent = totalOutQty.toLocaleString("th-TH");
+      document.getElementById("sumReportReqCount").textContent = reqCountMap.size.toLocaleString("th-TH");
+
+      document.getElementById("sumReportTopPlacesBody").innerHTML = top3Places.length
+        ? top3Places.map(([n, c], i) => `<tr><td class="border-t border-r border-slate-300 py-1.5 px-2 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1.5 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1.5 px-2 text-center font-semibold">${c}</td></tr>`).join("")
+        : `<tr><td colspan="3" class="border-t border-slate-300 py-3 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById("sumReportTopReqsBody").innerHTML = top10Reqs.length
+        ? top10Reqs.map(([n, c], i) => `<tr><td class="border-t border-r border-slate-300 py-1.5 px-2 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1.5 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1.5 px-2 text-center font-semibold">${c}</td></tr>`).join("")
+        : `<tr><td colspan="3" class="border-t border-slate-300 py-3 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById("sumReportTopItemsBody").innerHTML = top5Items.length
+        ? top5Items.map(([n, q], i) => `<tr><td class="border-t border-r border-slate-300 py-1.5 px-2 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1.5 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1.5 px-2 text-center font-semibold">${q}</td></tr>`).join("")
+        : `<tr><td colspan="3" class="border-t border-slate-300 py-3 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
+
+      document.getElementById("printSummaryModal").classList.remove("hidden");
+    }
+    function closeSummaryReportModal() { document.getElementById("printSummaryModal").classList.add("hidden"); }
+
+    // พิมพ์รายงานเฉพาะหน้าการเบิก
+    function openStockOutOfficialReport() {
+      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      const nameQ = (document.getElementById("filterOutName")?.value || "").trim();
+      const periodQ = document.getElementById("filterOutMonth")?.value || "";
+      const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
 
       const filtered = state.stockOut.filter(r =>
         (!nameQ || String(r.requester || "").toLowerCase().includes(nameQ.toLowerCase())) &&
         matchesStockOutPeriod(r.date, periodQ, yearBEQ)
       );
 
-      document.getElementById("reportModalTitle").textContent = isSummary ? "ตัวอย่างรายงานราชการ แนวนอน (จากหน้าสรุป)" : "ตัวอย่างรายงานราชการ แนวนอน (จากประวัติการเบิก)";
-      document.getElementById("reportHeadingText").textContent = isSummary ? "รายงานสรุปภาพรวมและการเบิกพัสดุ" : "รายงานสรุปการเบิกพัสดุ";
       document.getElementById("reportPeriodText").textContent = `${buildReportPeriodLabel(periodQ, yearBEQ)}${nameQ ? ` | ผู้เบิก: ${nameQ}` : ""}`;
-
-      const box = document.getElementById("reportSummaryBox");
-      const placesBox = document.getElementById("reportTopPlacesBox");
-      if (isSummary) {
-        const filteredIn = state.stockIn.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
-        const totalOutQty = filtered.reduce((s, r) => s + Number(r.qty_out || 0), 0);
-        const reqSet = new Set(filtered.map(r => r.requester).filter(Boolean));
-        const placeMap = new Map();
-        filtered.forEach(r => { const p = (r.activity_location || "ไม่ระบุ").trim(); placeMap.set(p, (placeMap.get(p) || 0) + 1); });
-        const top3 = [...placeMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-        document.getElementById("reportInCount").textContent = filteredIn.length.toLocaleString("th-TH");
-        document.getElementById("reportOutCount").textContent = filtered.length.toLocaleString("th-TH");
-        document.getElementById("reportOutQty").textContent = totalOutQty.toLocaleString("th-TH");
-        document.getElementById("reportReqCount").textContent = reqSet.size.toLocaleString("th-TH");
-        document.getElementById("reportTopPlacesText").textContent = top3.length ? top3.map(([p, c], i) => `${i + 1}. ${p} (${c} ครั้ง)`).join(" | ") : "ไม่มีข้อมูล";
-        box.classList.remove("hidden"); box.classList.add("grid");
-        placesBox.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden"); box.classList.remove("grid");
-        placesBox.classList.add("hidden");
-      }
-
       const tbody = document.getElementById("reportTableBody");
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="border border-slate-400 py-5 px-3 text-center text-slate-500">ไม่พบข้อมูลการเบิกตามเงื่อนไขที่ค้นหา</td></tr>`;
@@ -888,14 +997,16 @@
       });
 
       const catMap = new Map(CATEGORIES.map(c => [c, 0]));
-      const itemMap = new Map(), reqMap = new Map(), placeMap = new Map(), placeQty = new Map();
+      const itemMap = new Map(), reqCountMap = new Map(), reqQtyMap = new Map(), placeMap = new Map(), placeQty = new Map();
       let totalOutQty = 0;
       filteredOut.forEach(r => {
         const q = Number(r.qty_out || 0); totalOutQty += q;
         const c = getItemCategory(r.item_name);
         catMap.set(c, (catMap.get(c) || 0) + q);
         itemMap.set(r.item_name, (itemMap.get(r.item_name) || 0) + q);
-        reqMap.set(r.requester, (reqMap.get(r.requester) || 0) + q);
+        const rn = (r.requester || "ไม่ระบุ").trim();
+        reqCountMap.set(rn, (reqCountMap.get(rn) || 0) + 1);
+        reqQtyMap.set(rn, (reqQtyMap.get(rn) || 0) + q);
         const p = (r.activity_location || "ไม่ระบุ").trim();
         placeMap.set(p, (placeMap.get(p) || 0) + 1);
         placeQty.set(p, (placeQty.get(p) || 0) + q);
@@ -904,7 +1015,7 @@
       document.getElementById("kpiInCount").textContent = filteredIn.length.toLocaleString("th-TH");
       document.getElementById("kpiOutCount").textContent = filteredOut.length.toLocaleString("th-TH");
       document.getElementById("kpiOutQty").textContent = totalOutQty.toLocaleString("th-TH");
-      document.getElementById("kpiRequesterCount").textContent = reqMap.size.toLocaleString("th-TH");
+      document.getElementById("kpiRequesterCount").textContent = reqCountMap.size.toLocaleString("th-TH");
 
       const top3Places = [...placeMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
       const rankList = document.getElementById("topPlaceRankList");
@@ -924,7 +1035,10 @@
 
       const top5In = [...inItemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
       const top5Out = [...itemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-      const top10Reqs = [...reqMap.entries()].filter(([n]) => !reqQ || String(n).toLowerCase().includes(reqQ)).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const top10Reqs = [...reqCountMap.entries()]
+        .filter(([n]) => !reqQ || String(n).toLowerCase().includes(reqQ))
+        .sort((a, b) => b[1] - a[1] || (reqQtyMap.get(b[0]) || 0) - (reqQtyMap.get(a[0]) || 0))
+        .slice(0, 10);
       const pal = ["#10b981","#3b82f6","#8b5cf6","#f59e0b","#06b6d4","#f43f5e","#6366f1","#14b8a6","#ec4899","#eab308"];
 
       drawChart("stockInPie","stockInPieChart","doughnut",CATEGORIES,CATEGORIES.map(c=>inCatMap.get(c)||0),"รายการ",["#10b981","#3b82f6","#8b5cf6"]);
@@ -932,7 +1046,7 @@
       drawChart("pie","pieChart","doughnut",CATEGORIES,CATEGORIES.map(c=>catMap.get(c)||0),"หน่วย",["#3b82f6","#10b981","#a855f7"]);
       drawChart("topItems","topItemsChart","bar",top5Out.map(x=>x[0]),top5Out.map(x=>x[1]),"หน่วย",pal,true);
       drawChart("topPlaces","topPlacesChart","bar",top3Places.map(x=>x[0]),top3Places.map(x=>x[1]),"ครั้ง",["#f43f5e","#6366f1","#f59e0b"],true);
-      drawChart("requester","requesterChart","bar",top10Reqs.map(x=>x[0]),top10Reqs.map(x=>x[1]),"หน่วย",pal,false);
+      drawChart("requester","requesterChart","bar",top10Reqs.map(x=>x[0]),top10Reqs.map(x=>x[1]),"ครั้ง",pal,false);
     }
 
     function drawChart(key, id, type, labels, data, unit, colors, horizontal=false) {
@@ -961,7 +1075,7 @@
       if (document.getElementById("adminPass").value !== ADMIN_PASSCODE) return alert("รหัสผ่านไม่ถูกต้อง");
       isAdmin = true; sessionStorage.setItem("acad_admin", "1"); document.getElementById("adminPass").value = ""; toggleAdminModal(); applyRoleUI();
     }
-    function logoutAdmin() { isAdmin = false; sessionStorage.removeItem("acad_admin"); closePrintReportModal(); switchTab("home"); applyRoleUI(); }
+    function logoutAdmin() { isAdmin = false; sessionStorage.removeItem("acad_admin"); closePrintReportModal(); closeSummaryReportModal(); switchTab("home"); applyRoleUI(); }
     function applyRoleUI() {
       document.getElementById("roleBadge").textContent = isAdmin ? "โหมดแอดมิน" : "โหมดผู้ดูทั่วไป";
       document.getElementById("roleBadge").className = isAdmin ? "text-sm sm:text-base bg-emerald-400 text-emerald-950 px-4 py-1.5 rounded-full font-semibold" : "text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold";
