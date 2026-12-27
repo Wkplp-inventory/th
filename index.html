@@ -242,7 +242,7 @@
       </div>
       <div id="panel-stockout" class="hidden space-y-5">
 
-        <!-- กรอบสีม่วงเด่น: ฟอร์มบันทึกการเบิก (ไม่มี input type="date" แบบในภาพ) -->
+        <!-- กรอบสีม่วงเด่น: ฟอร์มบันทึกการเบิก -->
         <form onsubmit="submitStockOut(event)" class="bg-purple-50/55 p-6 rounded-2xl shadow-md border-2 border-purple-500 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-3">
             <div>
@@ -283,7 +283,7 @@
               </div>
             </div>
 
-            <!-- 2. ชื่อผู้เบิก (พิมพ์แล้วมีรายชื่อให้กดเลือก) -->
+            <!-- 2. ชื่อผู้เบิก -->
             <div class="bg-white/95 p-3.5 rounded-xl border border-purple-300 space-y-2">
               <label class="block text-xs font-bold text-purple-950">2. รายชื่อผู้เบิก (พิมพ์แล้วกดเลือก)</label>
               <input
@@ -311,7 +311,7 @@
             </div>
           </div>
 
-          <!-- 4. รายการที่เบิก (เพิ่มได้มากกว่า 1 รายการ + ตัวช่วยเลือกชื่อพัสดุ) -->
+          <!-- 4. รายการที่เบิก -->
           <div class="bg-white/95 p-4 rounded-xl border border-purple-300 space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2">
               <div>
@@ -336,23 +336,23 @@
           </button>
         </form>
 
-        <!-- กรอบสีส้มอำพัน: ค้นหาประวัติการเบิก + ปุ่มพิมพ์รายงานรายเดือนราชการ -->
+        <!-- กรอบสีส้มอำพัน: ค้นหาประวัติการเบิก + เทอม 1 / เทอม 2 / ปีการศึกษา + ปุ่มพิมพ์รายงาน -->
         <div class="bg-amber-50/60 p-5 rounded-2xl shadow-md border-2 border-amber-400 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2.5">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก (ชื่อ / เดือน / ปี พ.ศ.)</h3>
+              <h3 class="text-base font-bold text-amber-950">ค้นหาประวัติการเบิก (ชื่อ / เดือน / เทอม / ปีการศึกษา)</h3>
               <span class="text-xs bg-amber-500 text-amber-950 px-2.5 py-0.5 rounded-full font-semibold">โซนค้นหาประวัติ</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openMonthlyOfficialReport()" class="text-xs bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-lg font-semibold shadow-sm">
-                พิมพ์รายงานรายเดือน (ราชการ)
+                พิมพ์รายงาน (ราชการ)
               </button>
               <button type="button" onclick="clearOutFilters()" class="text-xs bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg font-semibold">
                 ล้างตัวกรอง
               </button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <input id="filterOutName" list="requesterList" oninput="renderStockOut()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="sm:col-span-2 border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
             <select id="filterOutMonth" onchange="renderStockOut()" class="border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white">
               <option value="">ทุกเดือน</option>
@@ -368,8 +368,11 @@
               <option value="10">ตุลาคม</option>
               <option value="11">พฤศจิกายน</option>
               <option value="12">ธันวาคม</option>
+              <option value="TERM1">เทอม 1 (พ.ค. - ต.ค.)</option>
+              <option value="TERM2">เทอม 2 (พ.ย. - มี.ค.)</option>
+              <option value="ACADEMIC_YEAR">ปีการศึกษา (เทอม 1 และ เทอม 2)</option>
             </select>
-            <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. (เช่น 2569)" class="border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
+            <input id="filterOutYearBE" oninput="renderStockOut()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. / ปีการศึกษา (เช่น 2569)" class="sm:col-span-2 border border-amber-300 rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
           <p id="outFilterSummary" class="text-xs font-medium text-amber-900"></p>
         </div>
@@ -464,10 +467,15 @@
         </div>
       </div>
 
-      <div class="text-center space-y-1">
-        <h2 class="text-xl font-bold text-slate-900">รายงานสรุปการเบิกพัสดุรายเดือน</h2>
+      <div class="text-center space-y-1.5">
+        <img
+          src="./logo.png"
+          alt="ตราโรงเรียนพิษณุโลกปัญญานุกูล"
+          class="w-20 h-20 object-contain mx-auto mb-1"
+        />
+        <h2 class="text-xl font-bold text-slate-900">รายงานสรุปการเบิกพัสดุ</h2>
         <p class="text-sm font-semibold text-slate-700">งานพัสดุ กลุ่มงานบริหารงานวิชาการ โรงเรียนพิษณุโลกปัญญานุกูล</p>
-        <p id="reportPeriodText" class="text-sm text-slate-600"></p>
+        <p id="reportPeriodText" class="text-sm font-semibold text-slate-700"></p>
       </div>
 
       <div class="overflow-x-auto">
@@ -905,6 +913,61 @@
       users: [...REQUESTER_PRESETS]
     };
 
+    function getAcademicYearBE(parts) {
+      if (!parts) return null;
+      const m = Number(parts.month);
+      return m >= 5 ? parts.yearBE : parts.yearBE - 1;
+    }
+
+    function matchesStockOutPeriod(dateStr, periodFilter, yearBEQ) {
+      const parts = parseDateParts(dateStr);
+      const targetYear = yearBEQ ? Number(yearBEQ) : null;
+
+      if (!periodFilter) {
+        return !targetYear || (parts && parts.yearBE === targetYear);
+      }
+      if (!parts) return false;
+
+      const monthNum = Number(parts.month);
+      const acadYear = getAcademicYearBE(parts);
+
+      if (periodFilter === "TERM1") {
+        // เทอม 1: พฤษภาคม (5) - ตุลาคม (10)
+        const inTerm1 = monthNum >= 5 && monthNum <= 10;
+        return inTerm1 && (!targetYear || parts.yearBE === targetYear || acadYear === targetYear);
+      }
+      if (periodFilter === "TERM2") {
+        // เทอม 2: พฤศจิกายน (11) - มีนาคม (3)
+        const inTerm2 = monthNum >= 11 || monthNum <= 3;
+        return inTerm2 && (!targetYear || acadYear === targetYear);
+      }
+      if (periodFilter === "ACADEMIC_YEAR") {
+        // ปีการศึกษา: ทั้งเทอม 1 และเทอม 2 (พฤษภาคม - มีนาคม)
+        const inAcademic = monthNum >= 5 || monthNum <= 3;
+        return inAcademic && (!targetYear || acadYear === targetYear);
+      }
+
+      // รายเดือนปกติ (01 - 12)
+      return parts.month === periodFilter && (!targetYear || parts.yearBE === targetYear);
+    }
+
+    function buildReportPeriodLabel(periodFilter, yearBEQ) {
+      const yearLabel = yearBEQ ? `ปี พ.ศ. ${yearBEQ}` : "ทุกปี พ.ศ.";
+      if (periodFilter === "TERM1") {
+        return `ประจำเทอม 1 (พฤษภาคม - ตุลาคม) ${yearBEQ ? `ปีการศึกษา ${yearBEQ}` : ""}`.trim();
+      }
+      if (periodFilter === "TERM2") {
+        return `ประจำเทอม 2 (พฤศจิกายน - มีนาคม) ${yearBEQ ? `ปีการศึกษา ${yearBEQ}` : ""}`.trim();
+      }
+      if (periodFilter === "ACADEMIC_YEAR") {
+        return `ประจำปีการศึกษา (เทอม 1 และ เทอม 2) ${yearBEQ ? `${yearBEQ}` : ""}`.trim();
+      }
+      if (periodFilter && MONTH_NAMES[periodFilter]) {
+        return `ประจำเดือน${MONTH_NAMES[periodFilter]} ${yearLabel}`;
+      }
+      return `ประจำทุกเดือน ${yearLabel}`;
+    }
+
     function initThaiDateControls() {
       const daySel = document.getElementById("outThaiDay");
       const yearSel = document.getElementById("outThaiYearBE");
@@ -954,15 +1017,14 @@
     function openMonthlyOfficialReport() {
       if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
       const nameQ = (document.getElementById("filterOutName")?.value || "").trim();
-      const monthQ = document.getElementById("filterOutMonth")?.value || "";
+      const periodQ = document.getElementById("filterOutMonth")?.value || "";
       const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
 
       const filtered = filterStockOutRows().map(x => x.row);
-      const monthLabel = monthQ ? `เดือน${MONTH_NAMES[monthQ]}` : "ทุกเดือน";
-      const yearLabel = yearBEQ ? `พ.ศ. ${yearBEQ}` : "ทุกปี พ.ศ.";
+      const baseLabel = buildReportPeriodLabel(periodQ, yearBEQ);
       const nameLabel = nameQ ? ` | ผู้เบิก: ${nameQ}` : "";
 
-      document.getElementById("reportPeriodText").textContent = `ประจำ${monthLabel} ${yearLabel}${nameLabel}`;
+      document.getElementById("reportPeriodText").textContent = `${baseLabel}${nameLabel}`;
 
       const tbody = document.getElementById("reportTableBody");
       if (!filtered.length) {
@@ -1548,17 +1610,15 @@
 
     function filterStockOutRows() {
       const nameQ = (document.getElementById("filterOutName")?.value || "").trim().toLowerCase();
-      const monthQ = document.getElementById("filterOutMonth")?.value || "";
+      const periodQ = document.getElementById("filterOutMonth")?.value || "";
       const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
 
       return state.stockOut
         .map((row, idx) => ({ row, idx }))
         .filter(({ row: r }) => {
           const matchName = !nameQ || String(r.requester || "").toLowerCase().includes(nameQ);
-          const parts = parseDateParts(r.date);
-          const matchMonth = !monthQ || (parts && parts.month === monthQ);
-          const matchYear = !yearBEQ || (parts && String(parts.yearBE) === yearBEQ);
-          return matchName && matchMonth && matchYear;
+          const matchPeriod = matchesStockOutPeriod(r.date, periodQ, yearBEQ);
+          return matchName && matchPeriod;
         });
     }
 
@@ -1571,7 +1631,10 @@
 
       const summaryEl = document.getElementById("outFilterSummary");
       if (summaryEl) {
-        summaryEl.textContent = `พบ ${filtered.length} รายการ (รวมยอดเบิก ${totalQty} หน่วย)`;
+        const periodQ = document.getElementById("filterOutMonth")?.value || "";
+        const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
+        const scopeText = buildReportPeriodLabel(periodQ, yearBEQ);
+        summaryEl.textContent = `พบ ${filtered.length} รายการ (รวมยอดเบิก ${totalQty} หน่วย) — ${scopeText}`;
       }
 
       const tbody = document.getElementById("stockOutBody");
