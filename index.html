@@ -173,7 +173,7 @@
             <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
           </select>
         </div>
-        <button onclick="refreshAll()" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">
+        <button onclick="loadFromSheets(true)" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">
           รีเฟรชข้อมูล
         </button>
       </div>
@@ -731,6 +731,7 @@
 
   <script>
     const ADMIN_PASSCODE = "WK_plp";
+    const SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwnbGrynXbvnLolYpbVAbqRku4zo_TovvOw0accVYiLdMftq9RQGhstGwChsvsMgLXQ/exec";
     const DEFAULT_ITEM_IMAGE = "./stockin-default.jpg";
     const REQUESTER_PRESETS = ["ครูสมชาย ใจดี", "ครูวิไล สอนเก่ง", "ครูอารี รักเรียน"];
     const CATEGORIES = ["พัสดุวิชาการ", "พัสดุในชั้นเรียน", "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน"];
@@ -762,6 +763,36 @@
       ],
       users: [...REQUESTER_PRESETS]
     };
+
+    async function loadFromSheets(showAlert = false) {
+      if (!SHEETS_API_URL) return;
+      try {
+        const res = await fetch(SHEETS_API_URL, { cache: "no-store" });
+        const json = await res.json();
+        if (json.ok && json.data) {
+          if (json.data.items?.length) state.items = json.data.items;
+          if (Array.isArray(json.data.stockIn)) state.stockIn = json.data.stockIn;
+          if (Array.isArray(json.data.stockOut)) state.stockOut = json.data.stockOut;
+          if (json.data.users?.length) state.users = json.data.users;
+          refreshAll();
+          if (showAlert) alert("รีเฟรชข้อมูลจาก Google Sheets เรียบร้อยแล้ว");
+        }
+      } catch (err) {
+        console.error("โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ:", err);
+        if (showAlert) alert("ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้");
+      }
+    }
+
+    async function postToSheets(payload) {
+      if (!SHEETS_API_URL) return;
+      const res = await fetch(SHEETS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "บันทึกไม่สำเร็จ");
+    }
 
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function escapeAttr(s) { return escapeHtml(s); }
@@ -1143,7 +1174,7 @@
     function openStockInModal() { if (!isAdmin) return alert("แอดมินเท่านั้น"); document.getElementById("inDate").valueAsDate = new Date(); document.getElementById("stockInModal").classList.remove("hidden"); }
     function closeStockInModal() { document.getElementById("stockInModal").classList.add("hidden"); }
 
-    function submitStockIn(e) {
+    async function submitStockIn(e) {
       e.preventDefault();
       if (!isAdmin) return;
       const row = {
@@ -1156,14 +1187,24 @@
         unit: document.getElementById("inUnit").value.trim(),
         image_url: document.getElementById("inImage").value.trim() || DEFAULT_ITEM_IMAGE
       };
+      const existingItem = state.items.find(i => i.item_name === row.item_name);
+      const newItem = existingItem ? null : { item_name: row.item_name, category: row.category, unit: row.unit, note_red: "", image_url: row.image_url };
+
       state.stockIn.push(row);
-      if (!state.items.find(i => i.item_name === row.item_name)) {
-        state.items.push({ item_name: row.item_name, category: row.category, unit: row.unit, note_red: "", image_url: row.image_url });
+      if (newItem) state.items.push(newItem);
+      e.target.reset();
+      closeStockInModal();
+      refreshAll();
+
+      try {
+        await postToSheets({ action: "stockIn", row, newItem });
+      } catch (err) {
+        console.error(err);
+        alert("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
       }
-      e.target.reset(); closeStockInModal(); refreshAll();
     }
 
-    function submitStockOut(e) {
+    async function submitStockOut(e) {
       e.preventDefault();
       if (!isAdmin) return;
       const requester = document.getElementById("outRequester").value.trim();
@@ -1176,8 +1217,18 @@
         unit: el.querySelector(".out-unit").value.trim()
       })).filter(r => r.item_name && r.qty_out > 0);
       if (!rows.length) return alert("กรุณาเพิ่มรายการที่เบิก");
+
       state.stockOut.push(...rows);
-      document.getElementById("outRows").innerHTML = ""; addOutRow(); refreshAll();
+      document.getElementById("outRows").innerHTML = "";
+      addOutRow();
+      refreshAll();
+
+      try {
+        await postToSheets({ action: "stockOut", rows });
+      } catch (err) {
+        console.error(err);
+        alert("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
+      }
     }
 
     function clearSummaryRequesterSearch() { document.getElementById("summaryRequesterSearch").value = ""; renderSummary(); }
@@ -1317,7 +1368,10 @@
     }
 
     isAdmin = sessionStorage.getItem("acad_admin") === "1";
-    initThaiDateControls(); addOutRow(); applyRoleUI();
+    initThaiDateControls();
+    addOutRow();
+    applyRoleUI();
+    loadFromSheets();
   </script>
 </body>
 </html>
