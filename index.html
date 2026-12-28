@@ -34,7 +34,7 @@
 
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      header, main, #adminModal, #stockInModal, #editStockInModal, #editStockOutModal, #itemDetailModal, #saveBannerModal, #confirmModal, #toastHost, .no-print { display: none !important; }
+      header, main, #adminModal, #stockInModal, #editStockInModal, #editStockOutModal, #itemDetailModal, #borrowableModal, #saveBannerModal, #confirmModal, #toastHost, .no-print { display: none !important; }
       body[data-print-target="summary"] #printReportModal,
       body[data-print-target="stockout"] #printSummaryModal { display: none !important; }
       body[data-print-target="summary"] #printSummaryModal,
@@ -115,7 +115,10 @@
             <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
           </select>
         </div>
-        <button onclick="loadFromSheets(true)" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">รีเฟรชข้อมูล</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openBorrowableModal()" class="text-sm bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg font-semibold">รายการที่สามารถยืมได้</button>
+          <button onclick="loadFromSheets(true)" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">รีเฟรชข้อมูล</button>
+        </div>
       </div>
       <div id="itemsGallery" class="space-y-6"></div>
     </section>
@@ -383,6 +386,23 @@
         <div class="flex justify-end">
           <button type="button" onclick="closeItemDetailModal()" class="px-5 py-2 text-sm rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold">ปิดหน้าต่าง</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal รายการที่สามารถยืมได้ (ดึงจาก note_red ที่มีคำว่า ยืม) -->
+  <div id="borrowableModal" class="hidden fixed inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-[96] overflow-y-auto no-print" onclick="if(event.target===this)closeBorrowableModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+      <div class="bg-rose-600 text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 class="text-lg font-bold">รายการที่สามารถยืมได้</h3>
+          <p id="borrowableCount" class="text-xs text-rose-100">แสดงรายการที่หมายเหตุระบุว่า "ยืม"</p>
+        </div>
+        <button type="button" onclick="closeBorrowableModal()" class="text-2xl leading-none">&times;</button>
+      </div>
+      <div id="borrowableList" class="p-5 max-h-[75vh] overflow-y-auto space-y-3"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
+        <button type="button" onclick="closeBorrowableModal()" class="px-5 py-2 text-sm rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -1157,6 +1177,29 @@
     }
     function closeItemDetailModal() { document.getElementById("itemDetailModal").classList.add("hidden"); }
 
+    function openBorrowableModal() {
+      const items = computeBalances().filter(i => String(i.note_red || "").includes("ยืม"));
+      document.getElementById("borrowableCount").textContent = `พบ ${items.length} รายการที่สามารถยืมได้`;
+      const host = document.getElementById("borrowableList");
+      host.innerHTML = items.length ? items.map(item => `
+        <div class="flex flex-col sm:flex-row gap-4 border border-slate-200 rounded-xl p-3.5 bg-white shadow-sm items-start sm:items-center">
+          <img src="${escapeAttr(item.image_url || DEFAULT_ITEM_IMAGE)}" alt="${escapeAttr(item.item_name)}" class="w-24 h-24 object-cover rounded-lg border bg-slate-100 shrink-0" onerror="this.src='${DEFAULT_ITEM_IMAGE}'" />
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-base font-bold text-slate-900">${escapeHtml(item.item_name)}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${getCategoryBadgeClass(item.category)}">${escapeHtml(item.category || "พัสดุวิชาการ")}</span>
+            </div>
+            <div class="text-xs text-slate-600">คงเหลือ: <span class="font-bold text-slate-800">${item.balance} ${escapeHtml(item.unit || "")}</span></div>
+            <div class="text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5">
+              ${escapeHtml(item.note_red)}
+            </div>
+          </div>
+        </div>
+      `).join("") : `<div class="py-10 text-center text-slate-400">ยังไม่มีรายการที่หมายเหตุระบุว่า "ยืม"</div>`;
+      document.getElementById("borrowableModal").classList.remove("hidden");
+    }
+    function closeBorrowableModal() { document.getElementById("borrowableModal").classList.add("hidden"); }
+
     function clearInFilters() { ["filterInQuery","filterInDate","filterInMonth","filterInYearBE"].forEach(id => document.getElementById(id).value = ""); renderStockIn(); }
     function renderStockIn() {
       const q = (document.getElementById("filterInQuery")?.value || "").trim().toLowerCase();
@@ -1492,7 +1535,7 @@
       if (document.getElementById("adminPass").value !== ADMIN_PASSCODE) return showToast("รหัสผ่านไม่ถูกต้อง", "error");
       isAdmin = true; sessionStorage.setItem("acad_admin", "1"); document.getElementById("adminPass").value = ""; toggleAdminModal(); applyRoleUI(); showToast("เข้าสู่ระบบแอดมินสำเร็จ", "success");
     }
-    function logoutAdmin() { isAdmin = false; sessionStorage.removeItem("acad_admin"); closePrintReportModal(); closeSummaryReportModal(); closeItemDetailModal(); switchTab("home"); applyRoleUI(); showToast("ออกจากระบบแล้ว", "info"); }
+    function logoutAdmin() { isAdmin = false; sessionStorage.removeItem("acad_admin"); closePrintReportModal(); closeSummaryReportModal(); closeItemDetailModal(); closeBorrowableModal(); switchTab("home"); applyRoleUI(); showToast("ออกจากระบบแล้ว", "info"); }
     function applyRoleUI() {
       document.getElementById("roleBadge").textContent = isAdmin ? "โหมดแอดมิน" : "โหมดผู้ดูทั่วไป";
       document.getElementById("roleBadge").className = isAdmin ? "text-sm sm:text-base bg-emerald-400 text-emerald-950 px-4 py-1.5 rounded-full font-semibold" : "text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold";
