@@ -14,7 +14,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Sarabun', sans-serif; }
-    .sig-canvas { touch-action: none; }
 
     .btn-print-pop {
       background: linear-gradient(90deg, #ff1e56 0%, #ff6a00 100%);
@@ -190,7 +189,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-lg font-bold text-slate-800">รับเข้าพัสดุ</h2>
-            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพร้อมลายเซ็นผู้รับเข้า</p>
+            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพัสดุ</p>
           </div>
           <button onclick="openStockInModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
             + บันทึกรับเข้า
@@ -229,7 +228,6 @@
                 <th class="py-3 px-4 text-center">หน่วย</th>
                 <th class="py-3 px-4">รูปภาพ</th>
                 <th class="py-3 px-4">ผู้รับเข้า</th>
-                <th class="py-3 px-4">ลายเซ็น</th>
               </tr>
             </thead>
             <tbody id="stockInBody" class="divide-y divide-slate-100"></tbody>
@@ -708,13 +706,6 @@
             <input id="inImage" type="text" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
           </div>
         </div>
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="text-xs font-semibold">ลายเซ็นผู้รับเข้า</label>
-            <button type="button" onclick="clearSignature()" class="text-xs text-rose-600">ล้างลายเซ็น</button>
-          </div>
-          <canvas id="signatureCanvas" width="460" height="140" class="sig-canvas w-full h-36 border rounded-lg bg-slate-50"></canvas>
-        </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeStockInModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
           <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-emerald-700 text-white font-semibold">บันทึกรับเข้า</button>
@@ -753,7 +744,7 @@
       "07":"กรกฎาคม","08":"สิงหาคม","09":"กันยายน","10":"ตุลาคม","11":"พฤศจิกายน","12":"ธันวาคม"
     };
 
-    let isAdmin = false, charts = {}, isDrawing = false, hasSignature = false, balanceLookup = new Map();
+    let isAdmin = false, charts = {}, balanceLookup = new Map();
     let state = {
       items: [
         { item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", unit: "รีม", note_red: "เหลือเฉพาะล็อตสุดท้าย", image_url: DEFAULT_ITEM_IMAGE },
@@ -761,8 +752,8 @@
         { item_name: "กระดาษโปสเตอร์สี", category: "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน", unit: "แผ่น", note_red: "รอเบิกงบเพิ่ม", image_url: DEFAULT_ITEM_IMAGE }
       ],
       stockIn: [
-        { in_id: "IN-1", date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", qty_in: 50, unit: "รีม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี", signature_data: "" },
-        { in_id: "IN-2", date: "2026-12-01", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", qty_in: 6, unit: "ด้าม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี", signature_data: "" }
+        { in_id: "IN-1", date: "2026-12-01", item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", qty_in: 50, unit: "รีม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี" },
+        { in_id: "IN-2", date: "2026-12-01", item_name: "ปากกาไวท์บอร์ด สีน้ำเงิน", category: "พัสดุในชั้นเรียน", qty_in: 6, unit: "ด้าม", image_url: DEFAULT_ITEM_IMAGE, receiver_name: "ครูสมชาย ใจดี" }
       ],
       stockOut: [
         { batch_id: "OUT-1", date: "2026-12-05", requester: "ครูสมชาย ใจดี", activity_location: "ห้อง ป.4/1", item_name: "กระดาษ A4 (80 แกรม)", qty_out: 10, unit: "รีม" },
@@ -1116,8 +1107,7 @@
           <td class="py-3 px-4 text-center">${escapeHtml(r.unit || "")}</td>
           <td class="py-3 px-4"><img src="${escapeAttr(r.image_url || DEFAULT_ITEM_IMAGE)}" class="w-10 h-10 object-cover rounded border" onerror="this.src='${DEFAULT_ITEM_IMAGE}'" /></td>
           <td class="py-3 px-4">${escapeHtml(r.receiver_name || "-")}</td>
-          <td class="py-3 px-4">${r.signature_data ? `<img src="${escapeAttr(r.signature_data)}" class="h-9 object-contain border rounded bg-white px-1" />` : "-"}</td>
-        </tr>`).join("") : `<tr><td colspan="8" class="py-6 text-center text-slate-400">ไม่พบข้อมูลการรับเข้า</td></tr>`;
+        </tr>`).join("") : `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบข้อมูลการรับเข้า</td></tr>`;
     }
 
     function clearOutFilters() { ["filterOutName","filterOutMonth","filterOutYearBE"].forEach(id => document.getElementById(id).value = ""); renderStockOut(); }
@@ -1150,30 +1140,12 @@
       document.getElementById("outRows").appendChild(div);
     }
 
-    function initSignatureCanvas() {
-      const canvas = document.getElementById("signatureCanvas");
-      const ctx = canvas.getContext("2d");
-      ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
-      const pos = e => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: (cx - rect.left) * (canvas.width / rect.width), y: (cy - rect.top) * (canvas.height / rect.height) };
-      };
-      const start = e => { isDrawing = true; hasSignature = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-      const move = e => { if (!isDrawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-      canvas.addEventListener("mousedown", start); canvas.addEventListener("mousemove", move); window.addEventListener("mouseup", () => isDrawing = false);
-      canvas.addEventListener("touchstart", e => { e.preventDefault(); start(e); }, { passive: false });
-      canvas.addEventListener("touchmove", e => { e.preventDefault(); move(e); }, { passive: false });
-    }
-    function clearSignature() { document.getElementById("signatureCanvas").getContext("2d").clearRect(0, 0, 460, 140); hasSignature = false; }
-    function openStockInModal() { if (!isAdmin) return alert("แอดมินเท่านั้น"); document.getElementById("inDate").valueAsDate = new Date(); clearSignature(); document.getElementById("stockInModal").classList.remove("hidden"); }
+    function openStockInModal() { if (!isAdmin) return alert("แอดมินเท่านั้น"); document.getElementById("inDate").valueAsDate = new Date(); document.getElementById("stockInModal").classList.remove("hidden"); }
     function closeStockInModal() { document.getElementById("stockInModal").classList.add("hidden"); }
 
     function submitStockIn(e) {
       e.preventDefault();
       if (!isAdmin) return;
-      if (!hasSignature) return alert("กรุณาวาดลายเซ็นผู้รับเข้าก่อนบันทึก");
       const row = {
         in_id: "IN-" + Date.now(),
         date: document.getElementById("inDate").value,
@@ -1182,8 +1154,7 @@
         category: document.getElementById("inCategory").value,
         qty_in: Number(document.getElementById("inQty").value),
         unit: document.getElementById("inUnit").value.trim(),
-        image_url: document.getElementById("inImage").value.trim() || DEFAULT_ITEM_IMAGE,
-        signature_data: document.getElementById("signatureCanvas").toDataURL("image/png")
+        image_url: document.getElementById("inImage").value.trim() || DEFAULT_ITEM_IMAGE
       };
       state.stockIn.push(row);
       if (!state.items.find(i => i.item_name === row.item_name)) {
@@ -1346,7 +1317,7 @@
     }
 
     isAdmin = sessionStorage.getItem("acad_admin") === "1";
-    initSignatureCanvas(); initThaiDateControls(); addOutRow(); applyRoleUI();
+    initThaiDateControls(); addOutRow(); applyRoleUI();
   </script>
 </body>
 </html>
