@@ -28,77 +28,33 @@
       box-shadow: 0 10px 24px rgba(255, 106, 0, 0.5);
     }
 
-    @page summaryPage {
-      size: A4 portrait;
-      margin: 9mm 10mm;
-    }
-    @page stockoutPage {
-      size: A4 landscape;
-      margin: 10mm;
-    }
-
-    .summary-page-break {
-      break-after: page;
-      page-break-after: always;
-    }
+    @page summaryPage { size: A4 portrait; margin: 9mm 10mm; }
+    @page stockoutPage { size: A4 landscape; margin: 10mm; }
+    .summary-page-break { break-after: page; page-break-after: always; }
 
     @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      header, main, #adminModal, #stockInModal, .no-print {
-        display: none !important;
-      }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      header, main, #adminModal, #stockInModal, #editStockInModal, #editStockOutModal, #itemDetailModal, #confirmModal, #toastHost, .no-print { display: none !important; }
       body[data-print-target="summary"] #printReportModal,
-      body[data-print-target="stockout"] #printSummaryModal {
-        display: none !important;
-      }
+      body[data-print-target="stockout"] #printSummaryModal { display: none !important; }
       body[data-print-target="summary"] #printSummaryModal,
       body[data-print-target="stockout"] #printReportModal {
-        display: block !important;
-        position: static !important;
-        background: #fff !important;
-        padding: 0 !important;
-        overflow: visible !important;
+        display: block !important; position: static !important; background: #fff !important; padding: 0 !important; overflow: visible !important;
       }
-      #printSummarySheet {
-        page: summaryPage;
-        box-shadow: none !important;
-        border: none !important;
-        max-width: 100% !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
+      #printSummarySheet, #printReportSheet {
+        page: summaryPage; box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important;
       }
-      #printReportSheet {
-        page: stockoutPage;
-        box-shadow: none !important;
-        border: none !important;
-        max-width: 100% !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      #printSummarySheet table,
-      #printReportSheet table {
-        table-layout: fixed;
-        width: 100%;
-        font-size: 11.5px;
-      }
-      #printSummarySheet th, #printSummarySheet td,
-      #printReportSheet th, #printReportSheet td {
-        word-break: break-word;
-        overflow-wrap: anywhere;
-      }
-      #printSummarySheet tr, #printReportSheet tr, .break-inside-avoid {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+      #printReportSheet { page: stockoutPage; }
+      #printSummarySheet table, #printReportSheet table { table-layout: fixed; width: 100%; font-size: 11.5px; }
+      #printSummarySheet th, #printSummarySheet td, #printReportSheet th, #printReportSheet td { word-break: break-word; overflow-wrap: anywhere; }
+      #printSummarySheet tr, #printReportSheet tr, .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Toast แจ้งเตือนสวย ๆ -->
+  <div id="toastHost" class="fixed top-5 right-5 z-[130] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none no-print"></div>
 
   <header class="bg-blue-700 text-white shadow-md sticky top-0 z-20 no-print">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-3">
@@ -111,24 +67,15 @@
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap justify-center">
-        <button onclick="switchTab('home')" class="text-sm sm:text-base bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg font-semibold">
-          หน้าแรก
-        </button>
-        <span id="roleBadge" class="text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold">
-          โหมดผู้ดูทั่วไป
-        </span>
-        <button id="adminBtn" onclick="toggleAdminModal()" class="text-sm sm:text-base bg-amber-400 hover:bg-amber-300 text-amber-950 px-4 py-2 rounded-lg font-semibold">
-          เข้าสู่ระบบแอดมิน
-        </button>
-        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-sm sm:text-base bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg font-semibold">
-          ออกจากระบบ
-        </button>
+        <button onclick="switchTab('home')" class="text-sm sm:text-base bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg font-semibold">หน้าแรก</button>
+        <span id="roleBadge" class="text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold">โหมดผู้ดูทั่วไป</span>
+        <button id="adminBtn" onclick="toggleAdminModal()" class="text-sm sm:text-base bg-amber-400 hover:bg-amber-300 text-amber-950 px-4 py-2 rounded-lg font-semibold">เข้าสู่ระบบแอดมิน</button>
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden text-sm sm:text-base bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-lg font-semibold">ออกจากระบบ</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 no-print">
-
     <!-- หน้าแรก -->
     <section id="tab-home" class="min-h-[68vh] flex items-center justify-center py-6">
       <div class="w-full max-w-3xl mx-auto space-y-6">
@@ -136,23 +83,19 @@
           <h2 class="text-2xl font-bold text-slate-800">ระบบจัดการพัสดุวิชาการ</h2>
           <p class="text-sm text-slate-500">เลือกเมนูที่ต้องการใช้งาน</p>
         </div>
-
         <div class="grid grid-cols-2 gap-5 sm:gap-6">
           <button type="button" onclick="switchTab('items')" class="group bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
             <img src="./icon-items.png?v=1" alt="รายการพัสดุ" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
             <span class="text-base sm:text-lg font-bold text-slate-800">รายการพัสดุ</span>
           </button>
-
           <button type="button" onclick="openAdminTab('stockin')" class="group bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
             <img src="./icon-stockin.png?v=1" alt="รับเข้า" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
             <span class="text-base sm:text-lg font-bold text-slate-800">รับเข้า</span>
           </button>
-
           <button type="button" onclick="openAdminTab('stockout')" class="group bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
             <img src="./icon-stockout.png?v=1" alt="การเบิก" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
             <span class="text-base sm:text-lg font-bold text-slate-800">การเบิก</span>
           </button>
-
           <button type="button" onclick="openAdminTab('summary')" class="group bg-white hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-400 rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-4 text-center">
             <img src="./icon-summary.png?v=1" alt="หน้าสรุป" class="w-24 h-24 sm:w-28 sm:h-28 object-contain group-hover:scale-105 transition" onerror="this.src='./logo.png'" />
             <span class="text-base sm:text-lg font-bold text-slate-800">หน้าสรุป</span>
@@ -173,38 +116,30 @@
             <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
           </select>
         </div>
-        <button onclick="loadFromSheets(true)" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">
-          รีเฟรชข้อมูล
-        </button>
+        <button onclick="loadFromSheets(true)" class="text-sm bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg font-medium">รีเฟรชข้อมูล</button>
       </div>
       <div id="itemsGallery" class="space-y-6"></div>
     </section>
 
     <!-- รับเข้า -->
     <section id="tab-stockin" class="hidden space-y-4">
-      <div id="lock-stockin" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
-        สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการรับเข้าได้
-      </div>
+      <div id="lock-stockin" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการรับเข้าได้</div>
       <div id="panel-stockin" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-lg font-bold text-slate-800">รับเข้าพัสดุ</h2>
-            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพัสดุ</p>
+            <p class="text-xs text-slate-500">กดปุ่มเพื่อเปิดหน้าต่างบันทึกรับเข้าพัสดุ พร้อมหมายเหตุสีแดง</p>
           </div>
-          <button onclick="openStockInModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
-            + บันทึกรับเข้า
-          </button>
+          <button onclick="openStockInModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">+ บันทึกรับเข้า</button>
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold text-slate-800">ค้นหาการรับเข้า</h3>
-            <button type="button" onclick="clearInFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
-              ล้างตัวกรอง
-            </button>
+            <h3 class="text-base font-bold text-slate-800">ประวัติการรับเข้า</h3>
+            <button type="button" onclick="clearInFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">ล้างตัวกรอง</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
-            <input id="filterInQuery" list="itemNameList" oninput="renderStockIn()" type="text" placeholder="ค้นหาชื่อรายการ หมวดหมู่ หรือผู้รับเข้า..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="filterInQuery" list="itemNameList" oninput="renderStockIn()" type="text" placeholder="ค้นหาชื่อรายการ หมวดหมู่ หมายเหตุ หรือผู้รับเข้า..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
             <input id="filterInDate" onchange="renderStockIn()" type="date" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
             <select id="filterInMonth" onchange="renderStockIn()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
               <option value="">ทุกเดือน</option>
@@ -227,7 +162,9 @@
                 <th class="py-3 px-4 text-right">ยอดรับเข้า</th>
                 <th class="py-3 px-4 text-center">หน่วย</th>
                 <th class="py-3 px-4">รูปภาพ</th>
+                <th class="py-3 px-4">หมายเหตุ</th>
                 <th class="py-3 px-4">ผู้รับเข้า</th>
+                <th class="py-3 px-4 text-center">จัดการ</th>
               </tr>
             </thead>
             <tbody id="stockInBody" class="divide-y divide-slate-100"></tbody>
@@ -238,9 +175,7 @@
 
     <!-- การเบิก -->
     <section id="tab-stockout" class="hidden space-y-5">
-      <div id="lock-stockout" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center text-base font-semibold">
-        สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการเบิกได้
-      </div>
+      <div id="lock-stockout" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center text-base font-semibold">สิทธิ์แอดมินเท่านั้นที่สามารถดูและแก้ไขข้อมูลการเบิกได้</div>
       <div id="panel-stockout" class="hidden space-y-5">
         <form onsubmit="submitStockOut(event)" class="bg-purple-50/55 p-6 rounded-2xl shadow-md border-2 border-purple-500 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-200 pb-3">
@@ -250,7 +185,6 @@
             </div>
             <span class="text-sm bg-purple-600 text-white px-3.5 py-1 rounded-full font-semibold">โซนบันทึกการเบิก</span>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-white/95 p-4 rounded-xl border border-purple-300 space-y-2.5">
               <label class="block text-sm font-bold text-purple-950">1. วันที่การเบิก (วัน เดือน ปี พ.ศ.)</label>
@@ -266,20 +200,17 @@
                 <select id="outThaiYearBE" onchange="applyThaiDateSelects()" class="border border-purple-300 rounded-lg px-2 py-2 text-sm bg-white"></select>
               </div>
             </div>
-
             <div class="bg-white/95 p-4 rounded-xl border border-purple-300 space-y-2.5">
               <label class="block text-sm font-bold text-purple-950">2. รายชื่อผู้เบิก</label>
               <input id="outRequester" list="requesterList" type="text" placeholder="พิมพ์ชื่อผู้เบิก หรือกดเลือกด้านล่าง..." class="w-full border border-purple-300 rounded-lg px-3.5 py-2.5 text-base bg-white" required />
               <div id="requesterQuickChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-0.5"></div>
             </div>
-
             <div class="bg-white/95 p-4 rounded-xl border border-purple-300 space-y-2.5">
               <label class="block text-sm font-bold text-purple-950">3. กิจกรรม หรือสถานที่ที่นำไปใช้</label>
               <input id="outPlace" type="text" placeholder="เช่น ห้องเรียน ป.5 / โครงการ..." class="w-full border border-purple-300 rounded-lg px-3.5 py-2.5 text-base bg-white" required />
               <p class="text-xs sm:text-sm text-slate-600">ระบุห้องเรียน ฐานเรียนรู้ หรือชื่องาน/กิจกรรม</p>
             </div>
           </div>
-
           <div class="bg-white/95 p-4 rounded-xl border border-purple-300 space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2">
               <span class="text-base font-bold text-purple-950">4. รายการที่เบิก</span>
@@ -291,22 +222,15 @@
             </div>
             <div id="outRows" class="space-y-2"></div>
           </div>
-
-          <button type="submit" class="bg-purple-700 hover:bg-purple-800 text-white text-base font-semibold px-6 py-3 rounded-xl shadow-sm">
-            บันทึกการเบิกทั้งหมด
-          </button>
+          <button type="submit" class="bg-purple-700 hover:bg-purple-800 text-white text-base font-semibold px-6 py-3 rounded-xl shadow-sm">บันทึกการเบิกทั้งหมด</button>
         </form>
 
         <div class="bg-amber-50/60 p-5 rounded-2xl shadow-md border-2 border-amber-400 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
-            <h3 class="text-lg sm:text-xl font-bold text-amber-950">ค้นหาประวัติการเบิก</h3>
+            <h3 class="text-lg sm:text-xl font-bold text-amber-950">ประวัติการเบิก</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openStockOutOfficialReport()" class="btn-print-pop text-sm sm:text-base px-4 py-2 rounded-xl font-bold tracking-wide">
-                พิมพ์รายงานการเบิก (ราชการ - แนวนอน)
-              </button>
-              <button type="button" onclick="clearOutFilters()" class="text-sm bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-lg font-semibold">
-                ล้างตัวกรอง
-              </button>
+              <button type="button" onclick="openStockOutOfficialReport()" class="btn-print-pop text-sm sm:text-base px-4 py-2 rounded-xl font-bold tracking-wide">พิมพ์รายงานการเบิก (ราชการ - แนวนอน)</button>
+              <button type="button" onclick="clearOutFilters()" class="text-sm bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-lg font-semibold">ล้างตัวกรอง</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
@@ -335,6 +259,7 @@
                 <th class="py-3.5 px-4 text-right">จำนวน</th>
                 <th class="py-3.5 px-4 text-center">หน่วย</th>
                 <th class="py-3.5 px-4">กิจกรรม / สถานที่</th>
+                <th class="py-3.5 px-4 text-center">จัดการ</th>
               </tr>
             </thead>
             <tbody id="stockOutBody" class="divide-y divide-slate-100"></tbody>
@@ -345,9 +270,7 @@
 
     <!-- หน้าสรุป -->
     <section id="tab-summary" class="hidden space-y-5">
-      <div id="lock-summary" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">
-        สิทธิ์แอดมินเท่านั้นที่สามารถดูและจัดการหน้าสรุปได้
-      </div>
+      <div id="lock-summary" class="bg-amber-50 border border-amber-200 text-amber-900 p-6 rounded-xl text-center">สิทธิ์แอดมินเท่านั้นที่สามารถดูและจัดการหน้าสรุปได้</div>
       <div id="panel-summary" class="hidden space-y-5">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap gap-3 items-center justify-between">
           <div>
@@ -365,32 +288,16 @@
               <option value="ACADEMIC_YEAR">ตลอดปีการศึกษา (พ.ค. - มี.ค.)</option>
             </select>
             <input id="summaryYearBE" oninput="renderSummary()" type="number" min="2500" max="2699" placeholder="ปี พ.ศ. / ปีการศึกษา (เช่น 2569)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm sm:text-base w-60 bg-slate-50" />
-            <button type="button" onclick="openSummaryOfficialReport()" class="btn-print-pop text-sm sm:text-base px-4 py-2 rounded-xl font-bold tracking-wide">
-              พิมพ์รายงานสรุป (2 หน้า - แนวตั้ง)
-            </button>
-            <button onclick="clearMonthFilter()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold">
-              ล้างตัวกรอง
-            </button>
+            <button type="button" onclick="openSummaryOfficialReport()" class="btn-print-pop text-sm sm:text-base px-4 py-2 rounded-xl font-bold tracking-wide">พิมพ์รายงานสรุป (2 หน้า - แนวตั้ง)</button>
+            <button onclick="clearMonthFilter()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold">ล้างตัวกรอง</button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 rounded-2xl shadow-md space-y-1.5">
-            <p class="text-sm font-semibold text-emerald-50">รายการรับเข้าทั้งหมด</p>
-            <p id="kpiInCount" class="text-4xl font-bold">0</p>
-          </div>
-          <div class="bg-gradient-to-br from-indigo-500 to-blue-600 text-white p-5 rounded-2xl shadow-md space-y-1.5">
-            <p class="text-sm font-semibold text-indigo-50">รายการเบิกทั้งหมด</p>
-            <p id="kpiOutCount" class="text-4xl font-bold">0</p>
-          </div>
-          <div class="bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white p-5 rounded-2xl shadow-md space-y-1.5">
-            <p class="text-sm font-semibold text-purple-50">ยอดเบิกรวม</p>
-            <p id="kpiOutQty" class="text-4xl font-bold">0</p>
-          </div>
-          <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white p-5 rounded-2xl shadow-md space-y-1.5">
-            <p class="text-sm font-semibold text-amber-50">ผู้เบิกทั้งหมด</p>
-            <p id="kpiRequesterCount" class="text-4xl font-bold">0</p>
-          </div>
+          <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-5 rounded-2xl shadow-md space-y-1.5"><p class="text-sm font-semibold text-emerald-50">รายการรับเข้าทั้งหมด</p><p id="kpiInCount" class="text-4xl font-bold">0</p></div>
+          <div class="bg-gradient-to-br from-indigo-500 to-blue-600 text-white p-5 rounded-2xl shadow-md space-y-1.5"><p class="text-sm font-semibold text-indigo-50">รายการเบิกทั้งหมด</p><p id="kpiOutCount" class="text-4xl font-bold">0</p></div>
+          <div class="bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white p-5 rounded-2xl shadow-md space-y-1.5"><p class="text-sm font-semibold text-purple-50">ยอดเบิกรวม</p><p id="kpiOutQty" class="text-4xl font-bold">0</p></div>
+          <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white p-5 rounded-2xl shadow-md space-y-1.5"><p class="text-sm font-semibold text-amber-50">ผู้เบิกทั้งหมด</p><p id="kpiRequesterCount" class="text-4xl font-bold">0</p></div>
         </div>
 
         <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-indigo-50 border border-rose-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
@@ -406,48 +313,30 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-slate-800 text-base sm:text-lg">สัดส่วนการรับเข้าตามหมวดหมู่</h3>
-              <span class="text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-0.5 rounded-full">หน่วย: รายการ</span>
-            </div>
+            <div class="flex items-center justify-between gap-2 mb-4"><h3 class="font-bold text-slate-800 text-base sm:text-lg">สัดส่วนการรับเข้าตามหมวดหมู่</h3><span class="text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-0.5 rounded-full">หน่วย: รายการ</span></div>
             <div class="relative flex-1 min-h-[280px]"><canvas id="stockInPieChart"></canvas></div>
           </div>
           <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-slate-800 text-base sm:text-lg">5 อันดับรายการที่รับเข้าบ่อยที่สุด</h3>
-              <span class="text-xs sm:text-sm font-semibold bg-teal-50 text-teal-700 border border-teal-200 px-3 py-0.5 rounded-full">หน่วย: รายการ</span>
-            </div>
+            <div class="flex items-center justify-between gap-2 mb-4"><h3 class="font-bold text-slate-800 text-base sm:text-lg">5 อันดับรายการที่รับเข้าบ่อยที่สุด</h3><span class="text-xs sm:text-sm font-semibold bg-teal-50 text-teal-700 border border-teal-200 px-3 py-0.5 rounded-full">หน่วย: รายการ</span></div>
             <div class="relative flex-1 min-h-[280px]"><canvas id="topStockInChart"></canvas></div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-slate-800 text-base sm:text-lg">สัดส่วนการเบิกตามหมวดหมู่</h3>
-              <span class="text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span>
-            </div>
+            <div class="flex items-center justify-between gap-2 mb-4"><h3 class="font-bold text-slate-800 text-base sm:text-lg">สัดส่วนการเบิกตามหมวดหมู่</h3><span class="text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span></div>
             <div class="relative flex-1 min-h-[280px]"><canvas id="pieChart"></canvas></div>
           </div>
           <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-slate-800 text-base sm:text-lg">5 อันดับรายการที่ถูกเบิกมากที่สุด</h3>
-              <span class="text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span>
-            </div>
+            <div class="flex items-center justify-between gap-2 mb-4"><h3 class="font-bold text-slate-800 text-base sm:text-lg">5 อันดับรายการที่ถูกเบิกมากที่สุด</h3><span class="text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-0.5 rounded-full">หน่วย: ชิ้น/หน่วย</span></div>
             <div class="relative flex-1 min-h-[280px]"><canvas id="topItemsChart"></canvas></div>
           </div>
           <div class="lg:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-slate-800 text-base sm:text-lg">3 อันดับสถานที่ / กิจกรรมที่ถูกเบิกมากที่สุด</h3>
-              <span class="text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-0.5 rounded-full">หน่วย: ครั้ง</span>
-            </div>
+            <div class="flex items-center justify-between gap-2 mb-4"><h3 class="font-bold text-slate-800 text-base sm:text-lg">3 อันดับสถานที่ / กิจกรรมที่ถูกเบิกมากที่สุด</h3><span class="text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-3 py-0.5 rounded-full">หน่วย: ครั้ง</span></div>
             <div class="relative flex-1 min-h-[280px]"><canvas id="topPlacesChart"></canvas></div>
           </div>
           <div class="lg:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="font-bold text-slate-800 text-base sm:text-lg">10 อันดับสรุปยอดเบิกตามรายชื่อผู้เบิก</h3>
-              <span class="text-xs sm:text-sm font-semibold bg-purple-50 text-purple-700 border border-purple-200 px-3 py-0.5 rounded-full">หน่วย: ครั้ง</span>
-            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800 text-base sm:text-lg">10 อันดับสรุปยอดเบิกตามรายชื่อผู้เบิก</h3><span class="text-xs sm:text-sm font-semibold bg-purple-50 text-purple-700 border border-purple-200 px-3 py-0.5 rounded-full">หน่วย: ครั้ง</span></div>
             <div class="flex items-center gap-2 mb-3">
               <input id="summaryRequesterSearch" list="requesterList" oninput="renderSummary()" type="text" placeholder="ค้นหาชื่อผู้เบิก..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm sm:text-base bg-slate-50" />
               <button type="button" onclick="clearSummaryRequesterSearch()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-semibold">ล้างชื่อ</button>
@@ -457,10 +346,42 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Modal 1: รายงานสรุปภาพรวม (A4 แนวตั้ง แบ่ง 2 หน้า) -->
+  <!-- Modal รายละเอียดพัสดุ (ป๊อปอัปเมื่อกดรายการ) -->
+  <div id="itemDetailModal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-[90] no-print" onclick="if(event.target===this)closeItemDetailModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-blue-700 text-white px-6 py-4 flex justify-between items-center">
+        <h3 id="detailTitle" class="text-lg font-bold truncate">รายละเอียดพัสดุ</h3>
+        <button type="button" onclick="closeItemDetailModal()" class="text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden border">
+          <img id="detailImg" src="./stockin-default.jpg" alt="รูปพัสดุ" class="w-full h-full object-cover" onerror="this.src='./stockin-default.jpg'" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="detailCatBadge" class="text-xs px-3 py-1 rounded-full font-semibold"></span>
+          <span id="detailBalance" class="text-sm font-bold text-slate-800"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 p-3.5 rounded-xl border">
+          <div><span class="text-slate-500">รับเข้าสะสม:</span> <strong id="detailInQty" class="text-emerald-700">0</strong></div>
+          <div><span class="text-slate-500">เบิกสะสม:</span> <strong id="detailOutQty" class="text-rose-700">0</strong></div>
+        </div>
+        <div id="detailNoteBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-4 py-3 text-sm font-semibold">
+          หมายเหตุ: <span id="detailNoteText"></span>
+        </div>
+        <div id="detailAdminNoteEditor" class="hidden space-y-2 border-t pt-3">
+          <label class="block text-xs font-bold text-rose-700">แก้ไขหมายเหตุสีแดง (แอดมิน)</label>
+          <div class="flex gap-2">
+            <input id="detailNoteInput" type="text" placeholder="ระบุหมายเหตุ..." class="flex-1 border border-rose-300 rounded-lg px-3 py-2 text-sm" />
+            <button type="button" onclick="saveItemNoteFromDetail()" class="px-4 py-2 text-sm rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">บันทึก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: รายงานสรุปภาพรวม (A4 แนวตั้ง 2 หน้า) -->
   <div id="printSummaryModal" class="hidden fixed inset-0 bg-slate-900/65 flex items-center justify-center p-4 z-[85] overflow-y-auto" onclick="if(event.target===this)closeSummaryReportModal()">
     <div id="printSummarySheet" class="bg-white rounded-2xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-4 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 no-print">
@@ -470,8 +391,6 @@
           <button type="button" onclick="closeSummaryReportModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ปิด</button>
         </div>
       </div>
-
-      <!-- หน้า 1 -->
       <div class="summary-page-break space-y-3.5">
         <div class="flex items-center justify-between gap-4 border-b-2 border-indigo-900 pb-3">
           <div class="flex items-center gap-3.5">
@@ -484,147 +403,39 @@
           </div>
           <span class="text-xs font-bold bg-indigo-900 text-white px-3 py-1 rounded-full shrink-0">หน้า 1 / 2</span>
         </div>
-
         <div class="border-l-4 border-indigo-700 bg-slate-50 border border-slate-200 rounded-r-xl px-4 py-3 break-inside-avoid">
           <div class="text-xs font-bold uppercase tracking-wide text-indigo-800 mb-0.5">สรุปวิเคราะห์ภาพรวม (Executive Summary)</div>
           <p id="sumReportNarrative" class="text-sm leading-relaxed text-slate-800"></p>
         </div>
-
         <div class="grid grid-cols-4 gap-2.5 text-center break-inside-avoid">
-          <div class="rounded-xl overflow-hidden border border-emerald-700/30 bg-white">
-            <div class="bg-emerald-700 text-white text-xs font-bold py-1">รายการรับเข้า</div>
-            <div id="sumReportInCount" class="text-2xl font-bold text-emerald-800 py-2">0</div>
-          </div>
-          <div class="rounded-xl overflow-hidden border border-indigo-700/30 bg-white">
-            <div class="bg-indigo-700 text-white text-xs font-bold py-1">จำนวนครั้งที่เบิก</div>
-            <div id="sumReportOutCount" class="text-2xl font-bold text-indigo-800 py-2">0</div>
-          </div>
-          <div class="rounded-xl overflow-hidden border border-purple-700/30 bg-white">
-            <div class="bg-purple-700 text-white text-xs font-bold py-1">ยอดเบิกรวม (หน่วย)</div>
-            <div id="sumReportOutQty" class="text-2xl font-bold text-purple-800 py-2">0</div>
-          </div>
-          <div class="rounded-xl overflow-hidden border border-amber-600/30 bg-white">
-            <div class="bg-amber-600 text-white text-xs font-bold py-1">จำนวนผู้เบิก (คน)</div>
-            <div id="sumReportReqCount" class="text-2xl font-bold text-amber-800 py-2">0</div>
-          </div>
+          <div class="rounded-xl overflow-hidden border border-emerald-700/30 bg-white"><div class="bg-emerald-700 text-white text-xs font-bold py-1">รายการรับเข้า</div><div id="sumReportInCount" class="text-2xl font-bold text-emerald-800 py-2">0</div></div>
+          <div class="rounded-xl overflow-hidden border border-indigo-700/30 bg-white"><div class="bg-indigo-700 text-white text-xs font-bold py-1">จำนวนครั้งที่เบิก</div><div id="sumReportOutCount" class="text-2xl font-bold text-indigo-800 py-2">0</div></div>
+          <div class="rounded-xl overflow-hidden border border-purple-700/30 bg-white"><div class="bg-purple-700 text-white text-xs font-bold py-1">ยอดเบิกรวม (หน่วย)</div><div id="sumReportOutQty" class="text-2xl font-bold text-purple-800 py-2">0</div></div>
+          <div class="rounded-xl overflow-hidden border border-amber-600/30 bg-white"><div class="bg-amber-600 text-white text-xs font-bold py-1">จำนวนผู้เบิก (คน)</div><div id="sumReportReqCount" class="text-2xl font-bold text-amber-800 py-2">0</div></div>
         </div>
-
-        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-bold text-slate-900">สัดส่วนการเบิกตามหมวดหมู่พัสดุ</span>
-            <span class="text-xs text-slate-500">หน่วย: ชิ้น/หน่วย</span>
-          </div>
-          <img id="sumReportPieImg" alt="กราฟสัดส่วนการเบิก" class="w-full h-44 object-contain" />
-        </div>
-
-        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-bold text-slate-900">5 อันดับพัสดุที่ถูกเบิกมากที่สุด</span>
-            <span class="text-xs text-slate-500">หน่วย: ชิ้น/หน่วย</span>
-          </div>
-          <img id="sumReportTopItemsImg" alt="กราฟ 5 อันดับพัสดุ" class="w-full h-44 object-contain" />
-        </div>
-
-        <div class="border border-amber-400/70 bg-amber-50 rounded-xl px-4 py-2.5 text-sm text-slate-800 break-inside-avoid">
-          <span class="font-bold text-amber-950">ข้อสังเกตและข้อเสนอแนะเชิงบริหาร:</span>
-          <span id="sumReportRecommendation" class="ml-1"></span>
-        </div>
-
+        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid"><div class="flex items-center justify-between mb-1.5"><span class="text-sm font-bold text-slate-900">สัดส่วนการเบิกตามหมวดหมู่พัสดุ</span><span class="text-xs text-slate-500">หน่วย: ชิ้น/หน่วย</span></div><img id="sumReportPieImg" alt="กราฟสัดส่วนการเบิก" class="w-full h-44 object-contain" /></div>
+        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid"><div class="flex items-center justify-between mb-1.5"><span class="text-sm font-bold text-slate-900">5 อันดับพัสดุที่ถูกเบิกมากที่สุด</span><span class="text-xs text-slate-500">หน่วย: ชิ้น/หน่วย</span></div><img id="sumReportTopItemsImg" alt="กราฟ 5 อันดับพัสดุ" class="w-full h-44 object-contain" /></div>
+        <div class="border border-amber-400/70 bg-amber-50 rounded-xl px-4 py-2.5 text-sm text-slate-800 break-inside-avoid"><span class="font-bold text-amber-950">ข้อสังเกตและข้อเสนอแนะเชิงบริหาร:</span><span id="sumReportRecommendation" class="ml-1"></span></div>
         <div class="grid grid-cols-2 gap-8 pt-3 text-center text-sm text-slate-800 break-inside-avoid">
-          <div class="space-y-1">
-            <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
-            <p>(นางสาวนภาพร มณีกรรณ์)</p>
-            <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
-          </div>
-          <div class="space-y-1">
-            <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
-            <p>(นายมงคล กัยวิกัยโกศล)</p>
-            <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
-          </div>
+          <div class="space-y-1"><p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p><p>(นางสาวนภาพร มณีกรรณ์)</p><p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p></div>
+          <div class="space-y-1"><p>ลงชื่อ......................................................ผู้อนุมัติ</p><p>(นายมงคล กัยวิกัยโกศล)</p><p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p></div>
         </div>
       </div>
-
-      <!-- หน้า 2 -->
       <div class="space-y-3.5">
         <div class="flex items-center justify-between border-b-2 border-indigo-900 pb-2.5">
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">รายละเอียดการจัดอันดับและการเบิกตามรายชื่อ</h3>
-            <p id="sumReportPage2Subtitle" class="text-xs sm:text-sm text-slate-600"></p>
-          </div>
+          <div><h3 class="text-lg font-bold text-slate-900">รายละเอียดการจัดอันดับและการเบิกตามรายชื่อ</h3><p id="sumReportPage2Subtitle" class="text-xs sm:text-sm text-slate-600"></p></div>
           <span class="text-xs font-bold bg-indigo-900 text-white px-3 py-1 rounded-full">หน้า 2 / 2</span>
         </div>
-
-        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-bold text-slate-900">3 อันดับสถานที่ / กิจกรรมที่ถูกเบิกมากที่สุด</span>
-            <span class="text-xs text-slate-500">หน่วย: ครั้ง</span>
-          </div>
-          <img id="sumReportTopPlacesImg" alt="กราฟ 3 อันดับสถานที่" class="w-full h-40 object-contain" />
-        </div>
-
-        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-bold text-slate-900">10 อันดับสรุปยอดเบิกตามรายชื่อผู้เบิก</span>
-            <span class="text-xs text-slate-500">หน่วย: ครั้ง</span>
-          </div>
-          <img id="sumReportReqsImg" alt="กราฟ 10 อันดับผู้เบิก" class="w-full h-52 object-contain" />
-        </div>
-
+        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid"><div class="flex items-center justify-between mb-1.5"><span class="text-sm font-bold text-slate-900">3 อันดับสถานที่ / กิจกรรมที่ถูกเบิกมากที่สุด</span><span class="text-xs text-slate-500">หน่วย: ครั้ง</span></div><img id="sumReportTopPlacesImg" alt="กราฟ 3 อันดับสถานที่" class="w-full h-40 object-contain" /></div>
+        <div class="border border-slate-300 rounded-xl p-3 bg-white break-inside-avoid"><div class="flex items-center justify-between mb-1.5"><span class="text-sm font-bold text-slate-900">10 อันดับสรุปยอดเบิกตามรายชื่อผู้เบิก</span><span class="text-xs text-slate-500">หน่วย: ครั้ง</span></div><img id="sumReportReqsImg" alt="กราฟ 10 อันดับผู้เบิก" class="w-full h-52 object-contain" /></div>
         <div class="grid grid-cols-3 gap-2.5 break-inside-avoid">
-          <div class="border border-slate-400 rounded-lg overflow-hidden">
-            <div class="bg-slate-800 text-white px-2.5 py-1.5 font-bold text-xs">3 อันดับสถานที่/กิจกรรม</div>
-            <table class="w-full border-collapse">
-              <thead>
-                <tr class="bg-slate-100">
-                  <th class="border-b border-r border-slate-300 py-1 px-1.5 text-center w-[16%]">ที่</th>
-                  <th class="border-b border-r border-slate-300 py-1 px-2 text-left">สถานที่</th>
-                  <th class="border-b border-slate-300 py-1 px-1.5 text-center w-[22%]">ครั้ง</th>
-                </tr>
-              </thead>
-              <tbody id="sumReportTopPlacesBody"></tbody>
-            </table>
-          </div>
-
-          <div class="border border-slate-400 rounded-lg overflow-hidden">
-            <div class="bg-slate-800 text-white px-2.5 py-1.5 font-bold text-xs">10 อันดับผู้เบิก (ครั้ง)</div>
-            <table class="w-full border-collapse">
-              <thead>
-                <tr class="bg-slate-100">
-                  <th class="border-b border-r border-slate-300 py-1 px-1.5 text-center w-[16%]">ที่</th>
-                  <th class="border-b border-r border-slate-300 py-1 px-2 text-left">ผู้เบิก</th>
-                  <th class="border-b border-slate-300 py-1 px-1.5 text-center w-[22%]">ครั้ง</th>
-                </tr>
-              </thead>
-              <tbody id="sumReportTopReqsBody"></tbody>
-            </table>
-          </div>
-
-          <div class="border border-slate-400 rounded-lg overflow-hidden">
-            <div class="bg-slate-800 text-white px-2.5 py-1.5 font-bold text-xs">5 อันดับพัสดุที่เบิกมาก</div>
-            <table class="w-full border-collapse">
-              <thead>
-                <tr class="bg-slate-100">
-                  <th class="border-b border-r border-slate-300 py-1 px-1.5 text-center w-[16%]">ที่</th>
-                  <th class="border-b border-r border-slate-300 py-1 px-2 text-left">รายการ</th>
-                  <th class="border-b border-slate-300 py-1 px-1.5 text-center w-[22%]">หน่วย</th>
-                </tr>
-              </thead>
-              <tbody id="sumReportTopItemsBody"></tbody>
-            </table>
-          </div>
+          <div class="border border-slate-400 rounded-lg overflow-hidden"><div class="bg-slate-800 text-white px-2.5 py-1.5 font-bold text-xs">3 อันดับสถานที่/กิจกรรม</div><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="border-b border-r border-slate-300 py-1 px-1.5 text-center w-[16%]">ที่</th><th class="border-b border-r border-slate-300 py-1 px-2 text-left">สถานที่</th><th class="border-b border-slate-300 py-1 px-1.5 text-center w-[22%]">ครั้ง</th></tr></thead><tbody id="sumReportTopPlacesBody"></tbody></table></div>
+          <div class="border border-slate-400 rounded-lg overflow-hidden"><div class="bg-slate-800 text-white px-2.5 py-1.5 font-bold text-xs">10 อันดับผู้เบิก (ครั้ง)</div><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="border-b border-r border-slate-300 py-1 px-1.5 text-center w-[16%]">ที่</th><th class="border-b border-r border-slate-300 py-1 px-2 text-left">ผู้เบิก</th><th class="border-b border-slate-300 py-1 px-1.5 text-center w-[22%]">ครั้ง</th></tr></thead><tbody id="sumReportTopReqsBody"></tbody></table></div>
+          <div class="border border-slate-400 rounded-lg overflow-hidden"><div class="bg-slate-800 text-white px-2.5 py-1.5 font-bold text-xs">5 อันดับพัสดุที่เบิกมาก</div><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="border-b border-r border-slate-300 py-1 px-1.5 text-center w-[16%]">ที่</th><th class="border-b border-r border-slate-300 py-1 px-2 text-left">รายการ</th><th class="border-b border-slate-300 py-1 px-1.5 text-center w-[22%]">หน่วย</th></tr></thead><tbody id="sumReportTopItemsBody"></tbody></table></div>
         </div>
-
         <div class="grid grid-cols-2 gap-8 pt-5 text-center text-sm text-slate-800 break-inside-avoid">
-          <div class="space-y-1">
-            <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
-            <p>(นางสาวนภาพร มณีกรรณ์)</p>
-            <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
-          </div>
-          <div class="space-y-1">
-            <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
-            <p>(นายมงคล กัยวิกัยโกศล)</p>
-            <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
-          </div>
+          <div class="space-y-1"><p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p><p>(นางสาวนภาพร มณีกรรณ์)</p><p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p></div>
+          <div class="space-y-1"><p>ลงชื่อ......................................................ผู้อนุมัติ</p><p>(นายมงคล กัยวิกัยโกศล)</p><p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p></div>
         </div>
       </div>
     </div>
@@ -640,14 +451,12 @@
           <button type="button" onclick="closePrintReportModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ปิด</button>
         </div>
       </div>
-
       <div class="text-center space-y-1.5">
         <img src="./logo.png" alt="ตราโรงเรียนพิษณุโลกปัญญานุกูล" class="w-20 h-20 object-contain mx-auto mb-1" />
         <h2 class="text-xl font-bold text-slate-900">รายงานประวัติการเบิกพัสดุ</h2>
         <p class="text-sm font-semibold text-slate-700">งานพัสดุ กลุ่มงานบริหารงานวิชาการ โรงเรียนพิษณุโลกปัญญานุกูล</p>
         <p id="reportPeriodText" class="text-sm font-semibold text-slate-700"></p>
       </div>
-
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm border border-slate-400 border-collapse">
           <thead>
@@ -664,18 +473,9 @@
           <tbody id="reportTableBody"></tbody>
         </table>
       </div>
-
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 text-center text-sm text-slate-800 break-inside-avoid">
-        <div class="space-y-1">
-          <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
-          <p>(นางสาวนภาพร มณีกรรณ์)</p>
-          <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
-        </div>
-        <div class="space-y-1">
-          <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
-          <p>(นายมงคล กัยวิกัยโกศล)</p>
-          <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
-        </div>
+        <div class="space-y-1"><p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p><p>(นางสาวนภาพร มณีกรรณ์)</p><p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p></div>
+        <div class="space-y-1"><p>ลงชื่อ......................................................ผู้อนุมัติ</p><p>(นายมงคล กัยวิกัยโกศล)</p><p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p></div>
       </div>
     </div>
   </div>
@@ -702,12 +502,16 @@
           </div>
           <div><label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label><input id="inQty" type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
           <div><label class="block text-xs text-slate-600 mb-1">หน่วย</label><input id="inUnit" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-rose-700 mb-1">หมายเหตุ (สีแดง)</label>
+            <input id="inNoteRed" type="text" placeholder="เช่น ของใกล้หมด / รุ่นใหม่ / เงื่อนไขพิเศษ..." class="w-full border border-rose-300 rounded-lg px-3 py-2 text-sm text-rose-700 bg-rose-50/40" />
+          </div>
           <div class="sm:col-span-2 space-y-2.5 bg-slate-50 p-3 rounded-lg border">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="text-xs font-semibold text-slate-700">รูปภาพพัสดุ (ถ่ายรูปหรือเลือกไฟล์)</label>
-              <input id="inImageFile" type="file" accept="image/*" capture="environment" onchange="handleStockInImageFile(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold" />
+              <input id="inImageFile" type="file" accept="image/*" capture="environment" onchange="handleStockInImageFile(this,'in')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold" />
             </div>
-            <input id="inImage" type="text" oninput="syncStockInPreview()" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+            <input id="inImage" type="text" oninput="syncStockInPreview('in')" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
             <div class="flex items-center gap-3">
               <img id="inImagePreview" src="./stockin-default.jpg" alt="ตัวอย่างรูป" class="w-20 h-20 object-cover rounded-lg border bg-white shrink-0" onerror="this.src='./stockin-default.jpg'" />
               <p id="inImageHint" class="text-xs text-slate-500">รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ</p>
@@ -719,6 +523,95 @@
           <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-emerald-700 text-white font-semibold">บันทึกรับเข้า</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขรับเข้า -->
+  <div id="editStockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto no-print">
+    <div class="bg-white rounded-xl max-w-xl w-full overflow-hidden shadow-xl my-auto">
+      <div class="bg-blue-700 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold">แก้ไขรายการรับเข้า</h3>
+        <button type="button" onclick="closeEditStockInModal()" class="text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitEditStockIn(event)" class="p-6 space-y-4">
+        <input id="editInId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-600 mb-1">วันที่</label><input id="editInDate" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">ผู้รับเข้า</label><input id="editInReceiver" list="requesterList" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">ชื่อรายการ</label><input id="editInName" list="itemNameList" type="text" oninput="syncCategoryFromItem('edit')" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">หมวดหมู่</label>
+            <select id="editInCategory" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" required>
+              <option value="พัสดุวิชาการ">พัสดุวิชาการ</option>
+              <option value="พัสดุในชั้นเรียน">พัสดุในชั้นเรียน</option>
+              <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
+            </select>
+          </div>
+          <div><label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label><input id="editInQty" type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">หน่วย</label><input id="editInUnit" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-rose-700 mb-1">หมายเหตุ (สีแดง)</label>
+            <input id="editInNoteRed" type="text" class="w-full border border-rose-300 rounded-lg px-3 py-2 text-sm text-rose-700 bg-rose-50/40" />
+          </div>
+          <div class="sm:col-span-2 space-y-2.5 bg-slate-50 p-3 rounded-lg border">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-700">เปลี่ยนรูปภาพ (ถ่ายรูปหรือเลือกไฟล์)</label>
+              <input id="editInImageFile" type="file" accept="image/*" capture="environment" onchange="handleStockInImageFile(this,'edit')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-100 file:text-blue-800 file:font-semibold" />
+            </div>
+            <input id="editInImage" type="text" oninput="syncStockInPreview('edit')" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+            <div class="flex items-center gap-3">
+              <img id="editInImagePreview" src="./stockin-default.jpg" alt="ตัวอย่างรูป" class="w-20 h-20 object-cover rounded-lg border bg-white shrink-0" onerror="this.src='./stockin-default.jpg'" />
+              <p id="editInImageHint" class="text-xs text-slate-500">รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeEditStockInModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-blue-700 text-white font-semibold">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขการเบิก -->
+  <div id="editStockOutModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto no-print">
+    <div class="bg-white rounded-xl max-w-xl w-full overflow-hidden shadow-xl my-auto">
+      <div class="bg-purple-700 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold">แก้ไขรายการเบิก</h3>
+        <button type="button" onclick="closeEditStockOutModal()" class="text-xl">&times;</button>
+      </div>
+      <form onsubmit="submitEditStockOut(event)" class="p-6 space-y-4">
+        <input id="editOutBatchId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-600 mb-1">วันที่</label><input id="editOutDate" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">ผู้เบิก</label><input id="editOutRequester" list="requesterList" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">รายการที่เบิก</label><input id="editOutItem" list="itemNameList" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">จำนวน</label><input id="editOutQty" type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">หน่วย</label><input id="editOutUnit" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+          <div><label class="block text-xs text-slate-600 mb-1">กิจกรรม / สถานที่</label><input id="editOutPlace" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeEditStockOutModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-purple-700 text-white font-semibold">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ยืนยันการลบ -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-[110] no-print" onclick="if(event.target===this)closeConfirmModal()">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-lg shrink-0">!</div>
+        <div>
+          <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">ยืนยันการลบ</h3>
+          <p id="confirmDesc" class="text-sm text-slate-600"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">ยกเลิก</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 text-sm rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">ยืนยันลบ</button>
+      </div>
     </div>
   </div>
 
@@ -752,23 +645,50 @@
       "07":"กรกฎาคม","08":"สิงหาคม","09":"กันยายน","10":"ตุลาคม","11":"พฤศจิกายน","12":"ธันวาคม"
     };
 
-    let isAdmin = false, charts = {}, balanceLookup = new Map();
-    let state = {
-      items: [],
-      stockIn: [],
-      stockOut: [],
-      users: []
-    };
+    let isAdmin = false, charts = {}, balanceLookup = new Map(), confirmCallback = null, activeDetailItemName = "";
+    let state = { items: [], stockIn: [], stockOut: [], users: [] };
 
-    function syncStockInPreview() {
-      const val = (document.getElementById("inImage")?.value || "").trim() || DEFAULT_ITEM_IMAGE;
-      const img = document.getElementById("inImagePreview");
+    function showToast(message, type = "success") {
+      const host = document.getElementById("toastHost");
+      if (!host) return;
+      const styles = {
+        success: "bg-emerald-700 text-white border-emerald-400",
+        error: "bg-rose-700 text-white border-rose-400",
+        info: "bg-slate-800 text-white border-slate-500"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-3 shadow-2xl text-sm font-semibold flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white text-base leading-none">&times;</button>`;
+      host.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      confirmCallback = onConfirm;
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmDesc").textContent = desc;
+      document.getElementById("confirmOkBtn").onclick = async () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) await cb();
+      };
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+    function closeConfirmModal() { confirmCallback = null; document.getElementById("confirmModal").classList.add("hidden"); }
+
+    function syncStockInPreview(mode = "in") {
+      const inputId = mode === "edit" ? "editInImage" : "inImage";
+      const imgId = mode === "edit" ? "editInImagePreview" : "inImagePreview";
+      const val = (document.getElementById(inputId)?.value || "").trim() || DEFAULT_ITEM_IMAGE;
+      const img = document.getElementById(imgId);
       if (img) img.src = val;
     }
 
-    function handleStockInImageFile(input) {
+    function handleStockInImageFile(input, mode = "in") {
       const file = input?.files?.[0];
-      const hint = document.getElementById("inImageHint");
+      const hintId = mode === "edit" ? "editInImageHint" : "inImageHint";
+      const inputId = mode === "edit" ? "editInImage" : "inImage";
+      const hint = document.getElementById(hintId);
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
@@ -781,11 +701,11 @@
           canvas.height = Math.max(1, Math.round(img.height * scale));
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
-          document.getElementById("inImage").value = dataUrl;
-          syncStockInPreview();
+          document.getElementById(inputId).value = dataUrl;
+          syncStockInPreview(mode);
           if (hint) {
             hint.textContent = dataUrl.length > 48000
-              ? "คำเตือน: รูปยังยาวเกินขีดจำกัดเซลล์ Google Sheets อาจบันทึกไม่สำเร็จ"
+              ? "คำเตือน: รูปยาวเกินขีดจำกัดเซลล์ชีต อาจบันทึกไม่สำเร็จ"
               : `ย่อรูปพร้อมใช้งานแล้ว (${canvas.width}x${canvas.height}px)`;
           }
         };
@@ -797,7 +717,7 @@
     async function loadFromSheets(showAlert = false) {
       if (!SHEETS_API_URL) return;
       try {
-        const res = await fetch(SHEETS_API_URL, { cache: "no-store" });
+        const res = await fetch(SHEETS_API_URL, { cache: "no-store", redirect: "follow" });
         const json = await res.json();
         if (json.ok && json.data) {
           if (Array.isArray(json.data.items)) state.items = json.data.items;
@@ -805,11 +725,11 @@
           if (Array.isArray(json.data.stockOut)) state.stockOut = json.data.stockOut;
           if (Array.isArray(json.data.users)) state.users = json.data.users;
           refreshAll();
-          if (showAlert) alert("รีเฟรชข้อมูลจาก Google Sheets เรียบร้อยแล้ว");
+          if (showAlert) showToast("รีเฟรชข้อมูลจาก Google Sheets เรียบร้อยแล้ว", "success");
         }
       } catch (err) {
         console.error("โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ:", err);
-        if (showAlert) alert("ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้");
+        if (showAlert) showToast("ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้", "error");
       }
     }
 
@@ -817,10 +737,14 @@
       if (!SHEETS_API_URL) return;
       const res = await fetch(SHEETS_API_URL, {
         method: "POST",
+        mode: "cors",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      const json = await res.json();
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch (_) { throw new Error("รูปแบบคำตอบจาก Apps Script ไม่ใช่ JSON"); }
       if (!json.ok) throw new Error(json.error || "บันทึกไม่สำเร็จ");
     }
 
@@ -875,10 +799,7 @@
       return `ประจำทุกเดือน ${y}`;
     }
 
-    function triggerPrint(target) {
-      document.body.setAttribute("data-print-target", target);
-      window.print();
-    }
+    function triggerPrint(target) { document.body.setAttribute("data-print-target", target); window.print(); }
 
     function renderHighResReportChart(type, labels, data, unit, colors, horizontal = false) {
       const c = document.createElement("canvas");
@@ -886,76 +807,41 @@
       c.width = 1300;
       c.height = type === "doughnut" ? 420 : Math.max(380, rowCount * 58 + 70);
       const ctx = c.getContext("2d");
-
       const valueLabelsPlugin = {
         id: "valueLabelsPlugin",
         afterDatasetsDraw(chart) {
           const { ctx: g } = chart;
           const meta = chart.getDatasetMeta(0);
           const total = (chart.data.datasets[0].data || []).reduce((a, b) => a + Number(b || 0), 0);
-          g.save();
-          g.font = "bold 24px Sarabun, sans-serif";
-          g.fillStyle = "#0f172a";
-
+          g.save(); g.font = "bold 24px Sarabun, sans-serif"; g.fillStyle = "#0f172a";
           if (type === "doughnut") {
             meta.data.forEach((arc, i) => {
               const val = Number(chart.data.datasets[0].data[i] || 0);
               if (!val) return;
               const pct = total ? ((val / total) * 100).toFixed(1) : "0.0";
               const pos = arc.tooltipPosition();
-              g.textAlign = "center";
-              g.textBaseline = "middle";
-              g.fillStyle = "#ffffff";
+              g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff";
               g.fillText(`${val} (${pct}%)`, pos.x, pos.y);
             });
           } else {
             meta.data.forEach((bar, i) => {
               const val = Number(chart.data.datasets[0].data[i] || 0);
               g.fillStyle = "#0f172a";
-              if (horizontal) {
-                g.textAlign = "left";
-                g.textBaseline = "middle";
-                g.fillText(` ${val} ${unit}`, bar.x + 8, bar.y);
-              } else {
-                g.textAlign = "center";
-                g.textBaseline = "bottom";
-                g.fillText(`${val} ${unit}`, bar.x, bar.y - 6);
-              }
+              if (horizontal) { g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(` ${val} ${unit}`, bar.x + 8, bar.y); }
+              else { g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(`${val} ${unit}`, bar.x, bar.y - 6); }
             });
           }
           g.restore();
         }
       };
-
       const tempChart = new Chart(ctx, {
         type,
-        data: {
-          labels: labels.length ? labels : ["ไม่มีข้อมูล"],
-          datasets: [{
-            data: data.length ? data : [0],
-            backgroundColor: data.length ? colors : ["#e2e8f0"],
-            borderColor: "#ffffff",
-            borderWidth: type === "doughnut" ? 3 : 0,
-            borderRadius: type === "doughnut" ? 0 : 8,
-            maxBarThickness: 42
-          }]
-        },
+        data: { labels: labels.length ? labels : ["ไม่มีข้อมูล"], datasets: [{ data: data.length ? data : [0], backgroundColor: data.length ? colors : ["#e2e8f0"], borderColor: "#ffffff", borderWidth: type === "doughnut" ? 3 : 0, borderRadius: type === "doughnut" ? 0 : 8, maxBarThickness: 42 }] },
         plugins: [valueLabelsPlugin],
         options: {
-          responsive: false,
-          animation: false,
-          devicePixelRatio: 1,
-          indexAxis: type !== "doughnut" && horizontal ? "y" : "x",
-          cutout: type === "doughnut" ? "52%" : undefined,
+          responsive: false, animation: false, devicePixelRatio: 1, indexAxis: type !== "doughnut" && horizontal ? "y" : "x", cutout: type === "doughnut" ? "52%" : undefined,
           layout: { padding: { top: 24, right: horizontal ? 120 : 20, bottom: 8, left: 10 } },
-          plugins: {
-            legend: {
-              display: type === "doughnut",
-              position: "right",
-              labels: { font: { family: "Sarabun", size: 24, weight: "bold" }, color: "#1e293b", padding: 16 }
-            },
-            tooltip: { enabled: false }
-          },
+          plugins: { legend: { display: type === "doughnut", position: "right", labels: { font: { family: "Sarabun", size: 24, weight: "bold" }, color: "#1e293b", padding: 16 } }, tooltip: { enabled: false } },
           scales: type === "doughnut" ? {} : {
             x: { beginAtZero: true, grace: horizontal ? "15%" : undefined, ticks: { precision: 0, font: { family: "Sarabun", size: 22 }, color: "#334155" } },
             y: { beginAtZero: true, grace: !horizontal ? "15%" : undefined, ticks: { precision: 0, font: { family: "Sarabun", size: 23, weight: "bold" }, color: "#0f172a" } }
@@ -968,35 +854,26 @@
     }
 
     function openSummaryOfficialReport() {
-      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      if (!isAdmin) return showToast("สิทธิ์แอดมินเท่านั้น", "error");
       renderSummary();
-
       const periodQ = document.getElementById("summaryMonth").value;
       const yearBEQ = (document.getElementById("summaryYearBE").value || "").trim();
       const reqQ = (document.getElementById("summaryRequesterSearch")?.value || "").trim().toLowerCase();
-
       const filteredIn = state.stockIn.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
       const filteredOut = state.stockOut.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
-
       const catMap = new Map(CATEGORIES.map(c => [c, 0]));
       const placeMap = new Map(), reqCountMap = new Map(), itemMap = new Map();
       let totalOutQty = 0;
       filteredOut.forEach(r => {
-        const q = Number(r.qty_out || 0);
-        totalOutQty += q;
-        const c = getItemCategory(r.item_name);
-        catMap.set(c, (catMap.get(c) || 0) + q);
-        const p = (r.activity_location || "ไม่ระบุ").trim();
-        placeMap.set(p, (placeMap.get(p) || 0) + 1);
-        const rn = (r.requester || "ไม่ระบุ").trim();
-        reqCountMap.set(rn, (reqCountMap.get(rn) || 0) + 1);
+        const q = Number(r.qty_out || 0); totalOutQty += q;
+        const c = getItemCategory(r.item_name); catMap.set(c, (catMap.get(c) || 0) + q);
+        const p = (r.activity_location || "ไม่ระบุ").trim(); placeMap.set(p, (placeMap.get(p) || 0) + 1);
+        const rn = (r.requester || "ไม่ระบุ").trim(); reqCountMap.set(rn, (reqCountMap.get(rn) || 0) + 1);
         itemMap.set(r.item_name, (itemMap.get(r.item_name) || 0) + q);
       });
-
       const top3Places = [...placeMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
       const top10Reqs = [...reqCountMap.entries()].filter(([n]) => !reqQ || n.toLowerCase().includes(reqQ)).sort((a, b) => b[1] - a[1]).slice(0, 10);
       const top5Items = [...itemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-
       const periodLabel = buildReportPeriodLabel(periodQ, yearBEQ);
       document.getElementById("sumReportPeriodText").textContent = `${periodLabel}${reqQ ? ` | ค้นหาผู้เบิก: ${reqQ}` : ""}`;
       document.getElementById("sumReportPage2Subtitle").textContent = `อ้างอิง${periodLabel}`;
@@ -1004,69 +881,40 @@
       document.getElementById("sumReportOutCount").textContent = filteredOut.length.toLocaleString("th-TH");
       document.getElementById("sumReportOutQty").textContent = totalOutQty.toLocaleString("th-TH");
       document.getElementById("sumReportReqCount").textContent = reqCountMap.size.toLocaleString("th-TH");
-
       const topPlaceText = top3Places.length ? `${top3Places[0][0]} (${top3Places[0][1]} ครั้ง)` : "-";
       const topReqText = top10Reqs.length ? `${top10Reqs[0][0]} (${top10Reqs[0][1]} ครั้ง)` : "-";
       const topItemText = top5Items.length ? `${top5Items[0][0]} (${top5Items[0][1]} หน่วย)` : "-";
-
       document.getElementById("sumReportNarrative").textContent = filteredOut.length
         ? `ในช่วง${periodLabel} มีการรับเข้าพัสดุ ${filteredIn.length} รายการ และมีการเบิกใช้งานทั้งสิ้น ${filteredOut.length} ครั้ง รวม ${totalOutQty} หน่วย จากผู้เบิก ${reqCountMap.size} คน สถานที่หรือกิจกรรมที่ถูกเบิกไปใช้มากที่สุดคือ ${topPlaceText} ผู้เบิกที่เบิกบ่อยที่สุดคือ ${topReqText} และพัสดุที่มียอดเบิกสูงสุดคือ ${topItemText}`
         : `ในช่วง${periodLabel} ยังไม่มีข้อมูลการเบิกพัสดุในระบบ`;
-
       document.getElementById("sumReportRecommendation").textContent = filteredOut.length
         ? `ควรติดตามยอดคงเหลือของรายการ "${top5Items[0]?.[0] || "-"}" เป็นพิเศษ และวางแผนจัดซื้อล่วงหน้าสำหรับพื้นที่ "${top3Places[0]?.[0] || "-"}" ที่มีความถี่ในการเบิกสูงสุด`
         : `ยังไม่มีข้อมูลเพียงพอสำหรับประเมินแนวโน้มการใช้วัสดุในช่วงเวลาที่เลือก`;
-
       const pal = ["#4f46e5","#0ea5e9","#10b981","#f59e0b","#ec4899","#8b5cf6","#14b8a6","#f97316","#6366f1","#06b6d4"];
       document.getElementById("sumReportPieImg").src = renderHighResReportChart("doughnut", CATEGORIES, CATEGORIES.map(c => catMap.get(c) || 0), "หน่วย", ["#2563eb","#059669","#7c3aed"]);
       document.getElementById("sumReportTopItemsImg").src = renderHighResReportChart("bar", top5Items.map(x => x[0]), top5Items.map(x => x[1]), "หน่วย", pal, true);
       document.getElementById("sumReportTopPlacesImg").src = renderHighResReportChart("bar", top3Places.map(x => x[0]), top3Places.map(x => x[1]), "ครั้ง", ["#e11d48","#4f46e5","#d97706"], true);
       document.getElementById("sumReportReqsImg").src = renderHighResReportChart("bar", top10Reqs.map(x => x[0]), top10Reqs.map(x => x[1]), "ครั้ง", pal, true);
-
-      document.getElementById("sumReportTopPlacesBody").innerHTML = top3Places.length
-        ? top3Places.map(([n, c], i) => `<tr><td class="border-t border-r border-slate-300 py-1 px-1.5 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1 px-1.5 text-center font-semibold">${c}</td></tr>`).join("")
-        : `<tr><td colspan="3" class="border-t border-slate-300 py-2 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
-
-      document.getElementById("sumReportTopReqsBody").innerHTML = top10Reqs.length
-        ? top10Reqs.map(([n, c], i) => `<tr><td class="border-t border-r border-slate-300 py-1 px-1.5 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1 px-1.5 text-center font-semibold">${c}</td></tr>`).join("")
-        : `<tr><td colspan="3" class="border-t border-slate-300 py-2 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
-
-      document.getElementById("sumReportTopItemsBody").innerHTML = top5Items.length
-        ? top5Items.map(([n, q], i) => `<tr><td class="border-t border-r border-slate-300 py-1 px-1.5 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1 px-1.5 text-center font-semibold">${q}</td></tr>`).join("")
-        : `<tr><td colspan="3" class="border-t border-slate-300 py-2 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
-
+      document.getElementById("sumReportTopPlacesBody").innerHTML = top3Places.length ? top3Places.map(([n, c], i) => `<tr><td class="border-t border-r border-slate-300 py-1 px-1.5 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1 px-1.5 text-center font-semibold">${c}</td></tr>`).join("") : `<tr><td colspan="3" class="border-t border-slate-300 py-2 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
+      document.getElementById("sumReportTopReqsBody").innerHTML = top10Reqs.length ? top10Reqs.map(([n, c], i) => `<tr><td class="border-t border-r border-slate-300 py-1 px-1.5 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1 px-1.5 text-center font-semibold">${c}</td></tr>`).join("") : `<tr><td colspan="3" class="border-t border-slate-300 py-2 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
+      document.getElementById("sumReportTopItemsBody").innerHTML = top5Items.length ? top5Items.map(([n, q], i) => `<tr><td class="border-t border-r border-slate-300 py-1 px-1.5 text-center">${i + 1}</td><td class="border-t border-r border-slate-300 py-1 px-2">${escapeHtml(n)}</td><td class="border-t border-slate-300 py-1 px-1.5 text-center font-semibold">${q}</td></tr>`).join("") : `<tr><td colspan="3" class="border-t border-slate-300 py-2 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
       document.getElementById("printSummaryModal").classList.remove("hidden");
     }
     function closeSummaryReportModal() { document.getElementById("printSummaryModal").classList.add("hidden"); }
 
     function openStockOutOfficialReport() {
-      if (!isAdmin) return alert("สิทธิ์แอดมินเท่านั้น");
+      if (!isAdmin) return showToast("สิทธิ์แอดมินเท่านั้น", "error");
       const nameQ = (document.getElementById("filterOutName")?.value || "").trim();
       const periodQ = document.getElementById("filterOutMonth")?.value || "";
       const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
-
-      const filtered = state.stockOut.filter(r =>
-        (!nameQ || String(r.requester || "").toLowerCase().includes(nameQ.toLowerCase())) &&
-        matchesStockOutPeriod(r.date, periodQ, yearBEQ)
-      );
-
+      const filtered = state.stockOut.filter(r => (!nameQ || String(r.requester || "").toLowerCase().includes(nameQ.toLowerCase())) && matchesStockOutPeriod(r.date, periodQ, yearBEQ));
       document.getElementById("reportPeriodText").textContent = `${buildReportPeriodLabel(periodQ, yearBEQ)}${nameQ ? ` | ผู้เบิก: ${nameQ}` : ""}`;
       const tbody = document.getElementById("reportTableBody");
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="border border-slate-400 py-5 px-3 text-center text-slate-500">ไม่พบข้อมูลการเบิกตามเงื่อนไขที่ค้นหา</td></tr>`;
       } else {
         const totalQty = filtered.reduce((s, r) => s + Number(r.qty_out || 0), 0);
-        tbody.innerHTML = filtered.map((r, i) => `
-          <tr>
-            <td class="border border-slate-400 py-2 px-2.5 text-center">${i + 1}</td>
-            <td class="border border-slate-400 py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td>
-            <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.requester)}</td>
-            <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.item_name)}</td>
-            <td class="border border-slate-400 py-2 px-2.5 text-center">${Number(r.qty_out || 0)}</td>
-            <td class="border border-slate-400 py-2 px-2.5 text-center">${escapeHtml(r.unit || "-")}</td>
-            <td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.activity_location)}</td>
-          </tr>
-        `).join("") + `<tr class="bg-slate-50 font-bold"><td colspan="4" class="border border-slate-400 py-2 px-2.5 text-right">รวมยอดเบิกทั้งหมด (${filtered.length} รายการ)</td><td class="border border-slate-400 py-2 px-2.5 text-center">${totalQty}</td><td colspan="2" class="border border-slate-400 py-2 px-2.5"></td></tr>`;
+        tbody.innerHTML = filtered.map((r, i) => `<tr><td class="border border-slate-400 py-2 px-2.5 text-center">${i + 1}</td><td class="border border-slate-400 py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatThaiDateBE(r.date))}</td><td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.requester)}</td><td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.item_name)}</td><td class="border border-slate-400 py-2 px-2.5 text-center">${Number(r.qty_out || 0)}</td><td class="border border-slate-400 py-2 px-2.5 text-center">${escapeHtml(r.unit || "-")}</td><td class="border border-slate-400 py-2 px-2.5">${escapeHtml(r.activity_location)}</td></tr>`).join("") + `<tr class="bg-slate-50 font-bold"><td colspan="4" class="border border-slate-400 py-2 px-2.5 text-right">รวมยอดเบิกทั้งหมด (${filtered.length} รายการ)</td><td class="border border-slate-400 py-2 px-2.5 text-center">${totalQty}</td><td colspan="2" class="border border-slate-400 py-2 px-2.5"></td></tr>`;
       }
       document.getElementById("printReportModal").classList.remove("hidden");
     }
@@ -1086,14 +934,10 @@
       const p = parseDateParts(document.getElementById("outDate").value);
       if (!p) return;
       document.getElementById("outDateThaiDisplay").value = formatThaiDateBE(document.getElementById("outDate").value);
-      document.getElementById("outThaiDay").value = p.day;
-      document.getElementById("outThaiMonth").value = p.month;
-      document.getElementById("outThaiYearBE").value = String(p.yearBE);
+      document.getElementById("outThaiDay").value = p.day; document.getElementById("outThaiMonth").value = p.month; document.getElementById("outThaiYearBE").value = String(p.yearBE);
     }
     function applyThaiDateSelects() {
-      const day = Number(document.getElementById("outThaiDay").value || 1);
-      const month = Number(document.getElementById("outThaiMonth").value || 1);
-      const yearCE = Number(document.getElementById("outThaiYearBE").value || 2569) - 543;
+      const day = Number(document.getElementById("outThaiDay").value || 1), month = Number(document.getElementById("outThaiMonth").value || 1), yearCE = Number(document.getElementById("outThaiYearBE").value || 2569) - 543;
       const safeDay = Math.min(day, new Date(yearCE, month, 0).getDate());
       document.getElementById("outDate").value = `${String(yearCE).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}`;
       syncThaiDateDisplay();
@@ -1118,298 +962,34 @@
     function computeBalances() {
       const map = new Map();
       state.items.forEach(i => map.set(i.item_name, { ...i, inQty: 0, outQty: 0 }));
-      state.stockIn.forEach(r => { const e = map.get(r.item_name); if (e) { e.inQty += Number(r.qty_in || 0); if (r.image_url) e.image_url = r.image_url; } });
+      state.stockIn.forEach(r => {
+        const e = map.get(r.item_name);
+        if (e) {
+          e.inQty += Number(r.qty_in || 0);
+          if (r.image_url) e.image_url = r.image_url;
+          if (r.note_red) e.note_red = r.note_red;
+        }
+      });
       state.stockOut.forEach(r => { const e = map.get(r.item_name); if (e) e.outQty += Number(r.qty_out || 0); });
       const list = [...map.values()].map(x => ({ ...x, balance: x.inQty - x.outQty }));
       balanceLookup = new Map(list.map(x => [x.item_name, x]));
       return list;
     }
+
     function renderItems() {
       const q = (document.getElementById("searchItem")?.value || "").trim().toLowerCase();
       const cat = document.getElementById("filterCategory")?.value || "ALL";
-      const items = computeBalances().filter(i => (cat === "ALL" || i.category === cat) && (!q || i.item_name.toLowerCase().includes(q)));
+      const items = computeBalances().filter(i => (cat === "ALL" || i.category === cat) && (!q || `${i.item_name} ${i.note_red || ""}`.toLowerCase().includes(q)));
       document.getElementById("itemsGallery").innerHTML = (cat === "ALL" ? CATEGORIES : [cat]).map(cName => {
         const group = items.filter(i => i.category === cName);
         if (!group.length) return "";
         return `<div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border space-y-3">
           <div class="flex items-center justify-between border-b pb-2.5"><h3 class="text-base font-bold text-blue-800">${escapeHtml(cName)}</h3><span class="text-xs px-2.5 py-1 rounded-full font-semibold ${getCategoryBadgeClass(cName)}">${group.length} รายการ</span></div>
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-4">${group.map(item => `
-            <div class="border rounded-xl overflow-hidden bg-white shadow-sm flex flex-col">
-              <div class="relative aspect-[4/3] bg-slate-100">
+            <button type="button" onclick="openItemDetailModal('${escapeAttr(item.item_name)}')" class="text-left border rounded-xl overflow-hidden bg-white shadow-sm hover:shadow-md hover:border-blue-400 transition flex flex-col">
+              <div class="relative aspect-[4/3] bg-slate-100 w-full">
                 <img src="${escapeAttr(item.image_url || DEFAULT_ITEM_IMAGE)}" class="w-full h-full object-cover ${item.balance <= 0 ? 'opacity-50 grayscale' : ''}" onerror="this.src='${DEFAULT_ITEM_IMAGE}'" />
                 ${item.balance <= 0 ? `<div class="absolute inset-0 flex items-center justify-center bg-slate-900/40"><span class="bg-rose-600 text-white font-bold px-4 py-1 rounded-lg border-2 border-white -rotate-6">หมด</span></div>` : ""}
               </div>
-              <div class="p-3"><div class="text-sm font-bold truncate">${escapeHtml(item.item_name)}</div><div class="text-xs text-slate-500">คงเหลือ ${item.balance} ${escapeHtml(item.unit || "")}</div></div>
-            </div>`).join("")}</div>
-        </div>`;
-      }).join("") || `<div class="bg-white p-10 text-center text-slate-400 rounded-xl border">ไม่พบรายการพัสดุ</div>`;
-    }
-
-    function clearInFilters() { ["filterInQuery","filterInDate","filterInMonth","filterInYearBE"].forEach(id => document.getElementById(id).value = ""); renderStockIn(); }
-    function renderStockIn() {
-      const q = (document.getElementById("filterInQuery")?.value || "").trim().toLowerCase();
-      const d = (document.getElementById("filterInDate")?.value || "").trim();
-      const m = document.getElementById("filterInMonth")?.value || "";
-      const y = (document.getElementById("filterInYearBE")?.value || "").trim();
-      const list = state.stockIn.filter(r => {
-        const p = parseDateParts(r.date);
-        return (!q || `${r.item_name} ${resolveStockInCategory(r)} ${r.receiver_name}`.toLowerCase().includes(q))
-          && (!d || String(r.date).slice(0,10) === d)
-          && (!m || p?.month === m)
-          && (!y || String(p?.yearBE) === y);
-      }).reverse();
-      document.getElementById("inFilterSummary").textContent = `พบ ${list.length} รายการ`;
-      document.getElementById("stockInBody").innerHTML = list.length ? list.map(r => `
-        <tr>
-          <td class="py-3 px-4">${escapeHtml(formatThaiDateBE(r.date))}</td>
-          <td class="py-3 px-4 font-medium">${escapeHtml(r.item_name)}</td>
-          <td class="py-3 px-4"><span class="text-xs px-2.5 py-1 rounded-full font-semibold ${getCategoryBadgeClass(resolveStockInCategory(r))}">${escapeHtml(resolveStockInCategory(r))}</span></td>
-          <td class="py-3 px-4 text-right text-emerald-700 font-semibold">${Number(r.qty_in || 0)}</td>
-          <td class="py-3 px-4 text-center">${escapeHtml(r.unit || "")}</td>
-          <td class="py-3 px-4"><img src="${escapeAttr(r.image_url || DEFAULT_ITEM_IMAGE)}" class="w-10 h-10 object-cover rounded border" onerror="this.src='${DEFAULT_ITEM_IMAGE}'" /></td>
-          <td class="py-3 px-4">${escapeHtml(r.receiver_name || "-")}</td>
-        </tr>`).join("") : `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบข้อมูลการรับเข้า</td></tr>`;
-    }
-
-    function clearOutFilters() { ["filterOutName","filterOutMonth","filterOutYearBE"].forEach(id => document.getElementById(id).value = ""); renderStockOut(); }
-    function renderStockOut() {
-      const nameQ = (document.getElementById("filterOutName")?.value || "").trim().toLowerCase();
-      const periodQ = document.getElementById("filterOutMonth")?.value || "";
-      const yearBEQ = (document.getElementById("filterOutYearBE")?.value || "").trim();
-      const list = state.stockOut.filter(r => (!nameQ || String(r.requester || "").toLowerCase().includes(nameQ)) && matchesStockOutPeriod(r.date, periodQ, yearBEQ)).reverse();
-      const totalQty = list.reduce((s, r) => s + Number(r.qty_out || 0), 0);
-      document.getElementById("outFilterSummary").textContent = `พบ ${list.length} รายการ (รวมยอดเบิก ${totalQty} หน่วย) — ${buildReportPeriodLabel(periodQ, yearBEQ)}`;
-      document.getElementById("stockOutBody").innerHTML = list.length ? list.map(r => `
-        <tr>
-          <td class="py-3.5 px-4">${escapeHtml(formatThaiDateBE(r.date))}</td>
-          <td class="py-3.5 px-4 font-medium">${escapeHtml(r.requester)}</td>
-          <td class="py-3.5 px-4">${escapeHtml(r.item_name)}</td>
-          <td class="py-3.5 px-4 text-right text-rose-700 font-semibold">${Number(r.qty_out || 0)}</td>
-          <td class="py-3.5 px-4 text-center">${escapeHtml(r.unit || getItemUnit(r.item_name) || "-")}</td>
-          <td class="py-3.5 px-4">${escapeHtml(r.activity_location)}</td>
-        </tr>`).join("") : `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบข้อมูลการเบิก</td></tr>`;
-    }
-
-    function addOutRow() {
-      const div = document.createElement("div");
-      div.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 out-row";
-      div.innerHTML = `
-        <input list="itemNameList" type="text" placeholder="ชื่อรายการที่เบิก..." oninput="this.closest('.out-row').querySelector('.out-unit').value = getItemUnit(this.value.trim())" class="sm:col-span-5 border border-purple-300 rounded-lg px-3.5 py-2.5 text-sm sm:text-base bg-white out-item" required />
-        <input type="number" min="1" placeholder="จำนวน" class="sm:col-span-2 border border-purple-300 rounded-lg px-3.5 py-2.5 text-sm sm:text-base bg-white out-qty" required />
-        <input type="text" placeholder="หน่วย" class="sm:col-span-3 border border-purple-300 rounded-lg px-3.5 py-2.5 text-sm sm:text-base bg-white out-unit" required />
-        <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-2 bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 rounded-lg text-sm sm:text-base font-semibold py-2.5">ลบ</button>`;
-      document.getElementById("outRows").appendChild(div);
-    }
-
-    function openStockInModal() {
-      if (!isAdmin) return alert("แอดมินเท่านั้น");
-      document.getElementById("inDate").valueAsDate = new Date();
-      syncStockInPreview();
-      document.getElementById("stockInModal").classList.remove("hidden");
-    }
-    function closeStockInModal() { document.getElementById("stockInModal").classList.add("hidden"); }
-
-    async function submitStockIn(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const row = {
-        in_id: "IN-" + Date.now(),
-        date: document.getElementById("inDate").value,
-        receiver_name: document.getElementById("inReceiver").value.trim(),
-        item_name: document.getElementById("inName").value.trim(),
-        category: document.getElementById("inCategory").value,
-        qty_in: Number(document.getElementById("inQty").value),
-        unit: document.getElementById("inUnit").value.trim(),
-        image_url: document.getElementById("inImage").value.trim() || DEFAULT_ITEM_IMAGE
-      };
-      const existingItem = state.items.find(i => i.item_name === row.item_name);
-      const newItem = existingItem ? null : { item_name: row.item_name, category: row.category, unit: row.unit, note_red: "", image_url: row.image_url };
-
-      state.stockIn.push(row);
-      if (newItem) state.items.push(newItem);
-      e.target.reset();
-      syncStockInPreview();
-      const hint = document.getElementById("inImageHint");
-      if (hint) hint.textContent = "รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ";
-      closeStockInModal();
-      refreshAll();
-
-      try {
-        await postToSheets({ action: "stockIn", row, newItem });
-      } catch (err) {
-        console.error(err);
-        alert("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
-      }
-    }
-
-    async function submitStockOut(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const requester = document.getElementById("outRequester").value.trim();
-      const date = document.getElementById("outDate").value;
-      const activity_location = document.getElementById("outPlace").value.trim();
-      const rows = [...document.querySelectorAll(".out-row")].map((el, i) => ({
-        batch_id: `OUT-${Date.now()}-${i + 1}`, date, requester, activity_location,
-        item_name: el.querySelector(".out-item").value.trim(),
-        qty_out: Number(el.querySelector(".out-qty").value),
-        unit: el.querySelector(".out-unit").value.trim()
-      })).filter(r => r.item_name && r.qty_out > 0);
-      if (!rows.length) return alert("กรุณาเพิ่มรายการที่เบิก");
-
-      state.stockOut.push(...rows);
-      document.getElementById("outRows").innerHTML = "";
-      addOutRow();
-      refreshAll();
-
-      try {
-        await postToSheets({ action: "stockOut", rows });
-      } catch (err) {
-        console.error(err);
-        alert("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
-      }
-    }
-
-    function clearSummaryRequesterSearch() { document.getElementById("summaryRequesterSearch").value = ""; renderSummary(); }
-    function clearMonthFilter() { document.getElementById("summaryMonth").value = ""; document.getElementById("summaryYearBE").value = ""; clearSummaryRequesterSearch(); }
-
-    function renderSummary() {
-      const periodQ = document.getElementById("summaryMonth").value;
-      const yearBEQ = (document.getElementById("summaryYearBE").value || "").trim();
-      const reqQ = (document.getElementById("summaryRequesterSearch")?.value || "").trim().toLowerCase();
-      document.getElementById("summarySubtitle").textContent = `แสดงข้อมูล${buildReportPeriodLabel(periodQ, yearBEQ)}`;
-
-      const filteredIn = state.stockIn.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
-      const filteredOut = state.stockOut.filter(r => matchesStockOutPeriod(r.date, periodQ, yearBEQ));
-
-      const inCatMap = new Map(CATEGORIES.map(c => [c, 0]));
-      const inItemMap = new Map();
-      filteredIn.forEach(r => {
-        const c = resolveStockInCategory(r);
-        inCatMap.set(c, (inCatMap.get(c) || 0) + 1);
-        inItemMap.set(r.item_name, (inItemMap.get(r.item_name) || 0) + 1);
-      });
-
-      const catMap = new Map(CATEGORIES.map(c => [c, 0]));
-      const itemMap = new Map(), reqCountMap = new Map(), reqQtyMap = new Map(), placeMap = new Map(), placeQty = new Map();
-      let totalOutQty = 0;
-      filteredOut.forEach(r => {
-        const q = Number(r.qty_out || 0); totalOutQty += q;
-        const c = getItemCategory(r.item_name);
-        catMap.set(c, (catMap.get(c) || 0) + q);
-        itemMap.set(r.item_name, (itemMap.get(r.item_name) || 0) + q);
-        const rn = (r.requester || "ไม่ระบุ").trim();
-        reqCountMap.set(rn, (reqCountMap.get(rn) || 0) + 1);
-        reqQtyMap.set(rn, (reqQtyMap.get(rn) || 0) + q);
-        const p = (r.activity_location || "ไม่ระบุ").trim();
-        placeMap.set(p, (placeMap.get(p) || 0) + 1);
-        placeQty.set(p, (placeQty.get(p) || 0) + q);
-      });
-
-      document.getElementById("kpiInCount").textContent = filteredIn.length.toLocaleString("th-TH");
-      document.getElementById("kpiOutCount").textContent = filteredOut.length.toLocaleString("th-TH");
-      document.getElementById("kpiOutQty").textContent = totalOutQty.toLocaleString("th-TH");
-      document.getElementById("kpiRequesterCount").textContent = reqCountMap.size.toLocaleString("th-TH");
-
-      const top3Places = [...placeMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-      const rankList = document.getElementById("topPlaceRankList");
-      const detailEl = document.getElementById("topPlaceDetail");
-      if (top3Places.length) {
-        const [p0, c0] = top3Places[0];
-        detailEl.textContent = `อันดับ 1 คือ "${p0}" (${((c0 / filteredOut.length) * 100).toFixed(1)}% ของการเบิก, รวม ${placeQty.get(p0) || 0} หน่วย)`;
-        rankList.innerHTML = top3Places.map(([p, c], i) => `
-          <div class="border rounded-xl p-3.5 bg-white flex items-center justify-between gap-3">
-            <div class="min-w-0"><span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">อันดับ ${i + 1}</span><div class="text-base font-bold truncate mt-1">${escapeHtml(p)}</div><div class="text-xs text-slate-600">รวม ${placeQty.get(p) || 0} หน่วย</div></div>
-            <div class="text-right shrink-0"><div class="text-2xl font-bold text-rose-600">${c}</div><div class="text-xs text-slate-600">ครั้ง</div></div>
-          </div>`).join("");
-      } else {
-        detailEl.textContent = "ยังไม่มีข้อมูลการเบิกในช่วงที่เลือก";
-        rankList.innerHTML = `<div class="md:col-span-3 bg-white/80 border rounded-xl p-4 text-center text-sm text-slate-500">ไม่มีข้อมูลการเบิก</div>`;
-      }
-
-      const top5In = [...inItemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-      const top5Out = [...itemMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-      const top10Reqs = [...reqCountMap.entries()]
-        .filter(([n]) => !reqQ || String(n).toLowerCase().includes(reqQ))
-        .sort((a, b) => b[1] - a[1] || (reqQtyMap.get(b[0]) || 0) - (reqQtyMap.get(a[0]) || 0))
-        .slice(0, 10);
-      const pal = ["#10b981","#3b82f6","#8b5cf6","#f59e0b","#06b6d4","#f43f5e","#6366f1","#14b8a6","#ec4899","#eab308"];
-
-      drawChart("stockInPie","stockInPieChart","doughnut",CATEGORIES,CATEGORIES.map(c=>inCatMap.get(c)||0),"รายการ",["#10b981","#3b82f6","#8b5cf6"]);
-      drawChart("topStockIn","topStockInChart","bar",top5In.map(x=>x[0]),top5In.map(x=>x[1]),"รายการ",pal,true);
-      drawChart("pie","pieChart","doughnut",CATEGORIES,CATEGORIES.map(c=>catMap.get(c)||0),"หน่วย",["#3b82f6","#10b981","#a855f7"]);
-      drawChart("topItems","topItemsChart","bar",top5Out.map(x=>x[0]),top5Out.map(x=>x[1]),"หน่วย",pal,true);
-      drawChart("topPlaces","topPlacesChart","bar",top3Places.map(x=>x[0]),top3Places.map(x=>x[1]),"ครั้ง",["#f43f5e","#6366f1","#f59e0b"],true);
-      drawChart("requester","requesterChart","bar",top10Reqs.map(x=>x[0]),top10Reqs.map(x=>x[1]),"ครั้ง",pal,false);
-    }
-
-    function drawChart(key, id, type, labels, data, unit, colors, horizontal = false) {
-      if (charts[key]) charts[key].destroy();
-      const canvas = document.getElementById(id);
-      if (!canvas) return;
-      const isDoughnut = type === "doughnut";
-      charts[key] = new Chart(canvas, {
-        type,
-        data: {
-          labels: labels.length ? labels : ["ไม่มีข้อมูล"],
-          datasets: [{
-            data: data.length ? data : [0],
-            backgroundColor: data.length ? colors : ["#e2e8f0"],
-            borderRadius: isDoughnut ? 0 : 8,
-            maxBarThickness: 42
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          indexAxis: !isDoughnut && horizontal ? "y" : "x",
-          cutout: isDoughnut ? "62%" : undefined,
-          plugins: {
-            legend: {
-              display: isDoughnut,
-              position: "bottom",
-              labels: { font: { family: "Sarabun, sans-serif", size: 14, weight: "600" }, color: "#1e293b", padding: 14 }
-            },
-            tooltip: {
-              titleFont: { family: "Sarabun, sans-serif", size: 14 },
-              bodyFont: { family: "Sarabun, sans-serif", size: 14 },
-              callbacks: { label: ctx => ` ${ctx.label}: ${Number(ctx.raw || 0)} ${unit}` }
-            }
-          },
-          scales: isDoughnut ? {} : {
-            x: { beginAtZero: true, ticks: { precision: 0, font: { family: "Sarabun, sans-serif", size: 13 }, color: "#334155" } },
-            y: { beginAtZero: true, ticks: { precision: 0, font: { family: "Sarabun, sans-serif", size: 13, weight: "600" }, color: "#0f172a" } }
-          }
-        }
-      });
-    }
-
-    function refreshAll() { populateDatalists(); renderItems(); renderStockIn(); renderStockOut(); if (isAdmin) renderSummary(); }
-    function switchTab(tab) { ["home","items","stockin","stockout","summary"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab)); if (tab === "summary" && isAdmin) renderSummary(); }
-    function openAdminTab(tab) { switchTab(tab); if (!isAdmin) toggleAdminModal(); }
-    function toggleAdminModal() { document.getElementById("adminModal").classList.toggle("hidden"); }
-    function loginAdmin() {
-      if (document.getElementById("adminPass").value !== ADMIN_PASSCODE) return alert("รหัสผ่านไม่ถูกต้อง");
-      isAdmin = true; sessionStorage.setItem("acad_admin", "1"); document.getElementById("adminPass").value = ""; toggleAdminModal(); applyRoleUI();
-    }
-    function logoutAdmin() { isAdmin = false; sessionStorage.removeItem("acad_admin"); closePrintReportModal(); closeSummaryReportModal(); switchTab("home"); applyRoleUI(); }
-    function applyRoleUI() {
-      document.getElementById("roleBadge").textContent = isAdmin ? "โหมดแอดมิน" : "โหมดผู้ดูทั่วไป";
-      document.getElementById("roleBadge").className = isAdmin ? "text-sm sm:text-base bg-emerald-400 text-emerald-950 px-4 py-1.5 rounded-full font-semibold" : "text-sm sm:text-base bg-slate-200 text-slate-800 px-4 py-1.5 rounded-full font-semibold";
-      document.getElementById("adminBtn").classList.toggle("hidden", isAdmin);
-      document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
-      ["stockin","stockout","summary"].forEach(t => {
-        document.getElementById("lock-" + t).classList.toggle("hidden", isAdmin);
-        document.getElementById("panel-" + t).classList.toggle("hidden", !isAdmin);
-      });
-      refreshAll();
-    }
-
-    isAdmin = sessionStorage.getItem("acad_admin") === "1";
-    initThaiDateControls();
-    addOutRow();
-    applyRoleUI();
-    loadFromSheets();
-  </script>
-</body>
-</html>
+              <div class="p-3 space-y-1 w-full">
+                <div class="text-sm font-bold truncate">${escapeHtml(item.item
