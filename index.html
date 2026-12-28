@@ -702,8 +702,16 @@
           </div>
           <div><label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label><input id="inQty" type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
           <div><label class="block text-xs text-slate-600 mb-1">หน่วย</label><input id="inUnit" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
-          <div class="sm:col-span-2 space-y-2 bg-slate-50 p-3 rounded-lg border">
-            <input id="inImage" type="text" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+          <div class="sm:col-span-2 space-y-2.5 bg-slate-50 p-3 rounded-lg border">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-700">รูปภาพพัสดุ (ถ่ายรูปหรือเลือกไฟล์)</label>
+              <input id="inImageFile" type="file" accept="image/*" capture="environment" onchange="handleStockInImageFile(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold" />
+            </div>
+            <input id="inImage" type="text" oninput="syncStockInPreview()" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+            <div class="flex items-center gap-3">
+              <img id="inImagePreview" src="./stockin-default.jpg" alt="ตัวอย่างรูป" class="w-20 h-20 object-cover rounded-lg border bg-white shrink-0" onerror="this.src='./stockin-default.jpg'" />
+              <p id="inImageHint" class="text-xs text-slate-500">รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ</p>
+            </div>
           </div>
         </div>
         <div class="flex justify-end gap-2">
@@ -751,6 +759,40 @@
       stockOut: [],
       users: []
     };
+
+    function syncStockInPreview() {
+      const val = (document.getElementById("inImage")?.value || "").trim() || DEFAULT_ITEM_IMAGE;
+      const img = document.getElementById("inImagePreview");
+      if (img) img.src = val;
+    }
+
+    function handleStockInImageFile(input) {
+      const file = input?.files?.[0];
+      const hint = document.getElementById("inImageHint");
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+          document.getElementById("inImage").value = dataUrl;
+          syncStockInPreview();
+          if (hint) {
+            hint.textContent = dataUrl.length > 48000
+              ? "คำเตือน: รูปยังยาวเกินขีดจำกัดเซลล์ Google Sheets อาจบันทึกไม่สำเร็จ"
+              : `ย่อรูปพร้อมใช้งานแล้ว (${canvas.width}x${canvas.height}px)`;
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
     async function loadFromSheets(showAlert = false) {
       if (!SHEETS_API_URL) return;
@@ -1159,7 +1201,12 @@
       document.getElementById("outRows").appendChild(div);
     }
 
-    function openStockInModal() { if (!isAdmin) return alert("แอดมินเท่านั้น"); document.getElementById("inDate").valueAsDate = new Date(); document.getElementById("stockInModal").classList.remove("hidden"); }
+    function openStockInModal() {
+      if (!isAdmin) return alert("แอดมินเท่านั้น");
+      document.getElementById("inDate").valueAsDate = new Date();
+      syncStockInPreview();
+      document.getElementById("stockInModal").classList.remove("hidden");
+    }
     function closeStockInModal() { document.getElementById("stockInModal").classList.add("hidden"); }
 
     async function submitStockIn(e) {
@@ -1181,6 +1228,9 @@
       state.stockIn.push(row);
       if (newItem) state.items.push(newItem);
       e.target.reset();
+      syncStockInPreview();
+      const hint = document.getElementById("inImageHint");
+      if (hint) hint.textContent = "รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ";
       closeStockInModal();
       refreshAll();
 
