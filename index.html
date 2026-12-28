@@ -724,13 +724,13 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 640;
+          const maxW = 480;
           const scale = Math.min(1, maxW / img.width);
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
           document.getElementById(inputId).value = dataUrl;
           syncStockInPreview(mode);
           if (hint) {
@@ -1121,13 +1121,11 @@
       if (itemObj) { itemObj.note_red = updated.note_red; itemObj.image_url = updated.image_url; itemObj.category = updated.category; itemObj.unit = updated.unit; }
       closeEditStockInModal();
       refreshAll();
-      try {
-        await postToSheets({ action: "updateStockIn", row: updated });
-        openSaveBanner("แก้ไขข้อมูลแล้ว", "อัปเดตรายการรับเข้าและซิงก์ Google Sheets เรียบร้อยแล้ว", true);
-      } catch (err) {
+      openSaveBanner("แก้ไขข้อมูลแล้ว", "อัปเดตรายการรับเข้าและซิงก์ Google Sheets เรียบร้อยแล้ว", true);
+      postToSheets({ action: "updateStockIn", row: updated }).catch(err => {
         console.error(err);
-        openSaveBanner("บันทึกในหน้าเว็บแล้ว", "แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", false);
-      }
+        showToast("อัปเดตในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
+      });
     }
 
     function deleteStockIn(inId) {
@@ -1136,13 +1134,11 @@
       openConfirmModal("ยืนยันการลบรายการรับเข้า", `ต้องการลบ "${target?.item_name || "รายการนี้"}" ใช่หรือไม่`, async () => {
         state.stockIn = state.stockIn.filter(x => String(x.in_id) !== String(inId));
         refreshAll();
-        try {
-          await postToSheets({ action: "deleteStockIn", in_id: inId });
-          openSaveBanner("ลบรายการแล้ว", "ลบรายการรับเข้าเรียบร้อยแล้ว", true);
-        } catch (err) {
+        openSaveBanner("ลบรายการแล้ว", "ลบรายการรับเข้าเรียบร้อยแล้ว", true);
+        postToSheets({ action: "deleteStockIn", in_id: inId }).catch(err => {
           console.error(err);
-          openSaveBanner("ลบในหน้าเว็บแล้ว", "แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", false);
-        }
+          showToast("ลบในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
+        });
       });
     }
 
@@ -1205,13 +1201,11 @@
       state.stockOut[idx] = updated;
       closeEditStockOutModal();
       refreshAll();
-      try {
-        await postToSheets({ action: "updateStockOut", row: updated });
-        openSaveBanner("แก้ไขการเบิกแล้ว", "อัปเดตประวัติการเบิกเรียบร้อยแล้ว", true);
-      } catch (err) {
+      openSaveBanner("แก้ไขการเบิกแล้ว", "อัปเดตประวัติการเบิกเรียบร้อยแล้ว", true);
+      postToSheets({ action: "updateStockOut", row: updated }).catch(err => {
         console.error(err);
-        openSaveBanner("บันทึกในหน้าเว็บแล้ว", "แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", false);
-      }
+        showToast("อัปเดตในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
+      });
     }
 
     function deleteStockOut(idx) {
@@ -1221,13 +1215,11 @@
       openConfirmModal("ยืนยันการลบรายการเบิก", `ต้องการลบการเบิก "${target.item_name}" ของ ${target.requester} ใช่หรือไม่`, async () => {
         state.stockOut.splice(idx, 1);
         refreshAll();
-        try {
-          await postToSheets({ action: "deleteStockOut", batch_id: target.batch_id || "" });
-          openSaveBanner("ลบรายการเบิกแล้ว", "ลบประวัติการเบิกเรียบร้อยแล้ว", true);
-        } catch (err) {
+        openSaveBanner("ลบรายการเบิกแล้ว", "ลบประวัติการเบิกเรียบร้อยแล้ว", true);
+        postToSheets({ action: "deleteStockOut", batch_id: target.batch_id || "" }).catch(err => {
           console.error(err);
-          openSaveBanner("ลบในหน้าเว็บแล้ว", "แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", false);
-        }
+          showToast("ลบในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
+        });
       });
     }
 
@@ -1266,13 +1258,11 @@
       document.getElementById("inImageHint").textContent = "รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ";
       closeStockInModal();
       refreshAll();
-      try {
-        await postToSheets({ action: "stockIn", row, newItem });
-        openSaveBanner("บันทึกการรับเข้าแล้ว", `บันทึก "${row.item_name}" จำนวน ${row.qty_in} ${row.unit} เรียบร้อยแล้ว`, true);
-      } catch (err) {
+      openSaveBanner("บันทึกการรับเข้าแล้ว", `บันทึก "${row.item_name}" จำนวน ${row.qty_in} ${row.unit} เรียบร้อยแล้ว`, true);
+      postToSheets({ action: "stockIn", row, newItem }).catch(err => {
         console.error(err);
-        openSaveBanner("บันทึกในหน้าเว็บแล้ว", "แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", false);
-      }
+        showToast("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
+      });
     }
 
     async function submitStockOut(e) {
@@ -1290,13 +1280,11 @@
       document.getElementById("outRows").innerHTML = "";
       addOutRow();
       refreshAll();
-      try {
-        await postToSheets({ action: "stockOut", rows });
-        openSaveBanner("บันทึกการเบิกแล้ว", `บันทึกการเบิกจำนวน ${rows.length} รายการ ของ ${requester} เรียบร้อยแล้ว`, true);
-      } catch (err) {
+      openSaveBanner("บันทึกการเบิกแล้ว", `บันทึกการเบิกจำนวน ${rows.length} รายการ ของ ${requester} เรียบร้อยแล้ว`, true);
+      postToSheets({ action: "stockOut", rows }).catch(err => {
         console.error(err);
-        openSaveBanner("บันทึกในหน้าเว็บแล้ว", "แต่ส่งไป Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ", false);
-      }
+        showToast("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
+      });
     }
 
     function clearSummaryRequesterSearch() { document.getElementById("summaryRequesterSearch").value = ""; renderSummary(); }
