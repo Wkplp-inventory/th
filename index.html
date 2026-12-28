@@ -498,51 +498,29 @@
     </div>
   </div>
 
-  <!-- Modal บันทึกรับเข้า -->
+  <!-- Modal บันทึกรับเข้า (รองรับหลายรายการในครั้งเดียว) -->
   <div id="stockInModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto no-print">
-    <div class="bg-white rounded-xl max-w-xl w-full overflow-hidden shadow-xl my-auto">
+    <div class="bg-white rounded-xl max-w-3xl w-full overflow-hidden shadow-xl my-auto">
       <div class="bg-emerald-700 text-white px-6 py-4 flex justify-between items-center">
         <h3 class="text-lg font-bold">บันทึกรับเข้า</h3>
         <button type="button" onclick="closeStockInModal()" class="text-xl">&times;</button>
       </div>
-      <form onsubmit="submitStockIn(event)" class="p-6 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block text-xs text-slate-600 mb-1">วันที่</label><input id="inDate" type="date" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
-          <div><label class="block text-xs text-slate-600 mb-1">ผู้รับเข้า</label><input id="inReceiver" list="requesterList" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
-          <div><label class="block text-xs text-slate-600 mb-1">ชื่อรายการ</label><input id="inName" list="itemNameList" type="text" oninput="syncCategoryFromItem('in')" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">หมวดหมู่</label>
-            <select id="inCategory" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" required>
-              <option value="พัสดุวิชาการ">พัสดุวิชาการ</option>
-              <option value="พัสดุในชั้นเรียน">พัสดุในชั้นเรียน</option>
-              <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
-            </select>
-          </div>
-          <div><label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label><input id="inQty" type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
-          <div><label class="block text-xs text-slate-600 mb-1">หน่วย</label><input id="inUnit" type="text" class="w-full border rounded-lg px-3 py-2 text-sm" required /></div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-rose-600 mb-1">หมายเหตุ (ตัวอักษรสีแดง)</label>
-            <input id="inNoteRed" type="text" placeholder="เช่น ของใกล้หมด / เงื่อนไขการจัดเก็บ..." class="w-full border border-rose-300 rounded-lg px-3 py-2 text-sm text-rose-600" />
-          </div>
-          <div class="sm:col-span-2 space-y-2.5 bg-slate-50 p-3 rounded-lg border">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs font-semibold text-slate-700">รูปภาพพัสดุ (ถ่ายรูปหรือเลือกไฟล์)</label>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="document.getElementById('inCameraFile').click()" class="text-xs py-1.5 px-3 rounded-lg bg-amber-100 text-amber-900 font-semibold">ถ่ายรูป</button>
-                <input id="inCameraFile" type="file" accept="image/*" capture="environment" onchange="handleStockInImageFile(this,'in')" class="hidden" />
-                <input id="inImageFile" type="file" accept="image/*" onchange="handleStockInImageFile(this,'in')" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold" />
-              </div>
-            </div>
-            <input id="inImage" type="text" oninput="syncStockInPreview('in')" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
-            <div class="flex items-center gap-3">
-              <img id="inImagePreview" src="./stockin-default.jpg" alt="ตัวอย่างรูป" class="w-20 h-20 object-cover rounded-lg border bg-white shrink-0" onerror="this.src='./stockin-default.jpg'" />
-              <p id="inImageHint" class="text-xs text-slate-500">รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ</p>
-            </div>
-          </div>
+      <form onsubmit="submitStockIn(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200">
+          <div><label class="block text-xs font-semibold text-emerald-900 mb-1">วันที่</label><input id="inDate" type="date" class="w-full border border-emerald-300 rounded-lg px-3 py-2 text-sm bg-white" required /></div>
+          <div><label class="block text-xs font-semibold text-emerald-900 mb-1">ผู้รับเข้า</label><input id="inReceiver" list="requesterList" type="text" class="w-full border border-emerald-300 rounded-lg px-3 py-2 text-sm bg-white" required /></div>
         </div>
-        <div class="flex justify-end gap-2">
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-bold text-slate-800">รายการพัสดุที่รับเข้า</span>
+          <button type="button" onclick="addInRow()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg font-semibold">+ เพิ่มรายการ</button>
+        </div>
+
+        <div id="inRows" class="space-y-4"></div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
           <button type="button" onclick="closeStockInModal()" class="px-4 py-2 text-sm rounded-lg bg-slate-100">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-emerald-700 text-white font-semibold">บันทึกรับเข้า</button>
+          <button type="submit" class="px-5 py-2 text-sm rounded-lg bg-emerald-700 text-white font-semibold">บันทึกรับเข้าทั้งหมด</button>
         </div>
       </form>
     </div>
@@ -673,6 +651,7 @@
 
     let isAdmin = false, charts = {}, balanceLookup = new Map(), confirmCallback = null;
     let state = { items: [], stockIn: [], stockOut: [], users: [] };
+    let inRowSeq = 0;
 
     function showToast(message, type = "success") {
       const host = document.getElementById("toastHost");
@@ -741,6 +720,124 @@
           const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
           document.getElementById(inputId).value = dataUrl;
           syncStockInPreview(mode);
+          if (hint) {
+            hint.textContent = dataUrl.length > 48000
+              ? "คำเตือน: รูปยาวเกินขีดจำกัดเซลล์ชีต อาจบันทึกไม่สำเร็จ"
+              : `ย่อรูปพร้อมใช้งานแล้ว (${canvas.width}x${canvas.height}px)`;
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addInRow() {
+      inRowSeq += 1;
+      const rid = inRowSeq;
+      const div = document.createElement("div");
+      div.className = "in-row bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3";
+      div.dataset.rid = String(rid);
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">รายการที่ ${document.querySelectorAll(".in-row").length + 1}</span>
+          <button type="button" onclick="removeInRow(this)" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-700 px-2.5 py-1 rounded-lg font-semibold">ลบรายการนี้</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ชื่อรายการ</label>
+            <input list="itemNameList" type="text" oninput="syncInRowCategory(this)" class="w-full border rounded-lg px-3 py-2 text-sm bg-white in-item-name" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">หมวดหมู่</label>
+            <select class="w-full border rounded-lg px-3 py-2 text-sm bg-white in-item-cat" required>
+              <option value="พัสดุวิชาการ">พัสดุวิชาการ</option>
+              <option value="พัสดุในชั้นเรียน">พัสดุในชั้นเรียน</option>
+              <option value="พัสดุที่ใช้จัดทำสื่อการเรียนการสอน">พัสดุที่ใช้จัดทำสื่อการเรียนการสอน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ยอดรับเข้า</label>
+            <input type="number" min="1" class="w-full border rounded-lg px-3 py-2 text-sm bg-white in-item-qty" required />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">หน่วย</label>
+            <input type="text" class="w-full border rounded-lg px-3 py-2 text-sm bg-white in-item-unit" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-rose-600 mb-1">หมายเหตุ (ตัวอักษรสีแดง)</label>
+            <input type="text" placeholder="เช่น ของใกล้หมด / เงื่อนไขการจัดเก็บ..." class="w-full border border-rose-300 rounded-lg px-3 py-2 text-sm text-rose-600 bg-white in-item-note" />
+          </div>
+          <div class="sm:col-span-2 space-y-2 bg-white p-3 rounded-lg border">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-700">รูปภาพพัสดุ (ถ่ายรูปหรือเลือกไฟล์)</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="this.closest('.in-row').querySelector('.in-cam-file').click()" class="text-xs py-1.5 px-3 rounded-lg bg-amber-100 text-amber-900 font-semibold">ถ่ายรูป</button>
+                <input type="file" accept="image/*" capture="environment" onchange="handleInRowImageFile(this)" class="hidden in-cam-file" />
+                <input type="file" accept="image/*" onchange="handleInRowImageFile(this)" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold" />
+              </div>
+            </div>
+            <input type="text" oninput="syncInRowPreview(this)" placeholder="./stockin-default.jpg หรือ https://..." class="w-full border rounded-lg px-3 py-2 text-sm bg-white in-item-img" />
+            <div class="flex items-center gap-3">
+              <img src="./stockin-default.jpg" alt="ตัวอย่างรูป" class="w-16 h-16 object-cover rounded-lg border bg-white shrink-0 in-item-preview" onerror="this.src='./stockin-default.jpg'" />
+              <p class="text-xs text-slate-500 in-item-hint">รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ</p>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("inRows").appendChild(div);
+      renumberInRows();
+    }
+
+    function removeInRow(btn) {
+      const rows = document.querySelectorAll(".in-row");
+      if (rows.length <= 1) return showToast("ต้องมีอย่างน้อย 1 รายการ", "error");
+      btn.closest(".in-row").remove();
+      renumberInRows();
+    }
+
+    function renumberInRows() {
+      document.querySelectorAll(".in-row").forEach((el, idx) => {
+        const badge = el.querySelector("span");
+        if (badge) badge.textContent = `รายการที่ ${idx + 1}`;
+      });
+    }
+
+    function syncInRowCategory(input) {
+      const row = input.closest(".in-row");
+      const found = state.items.find(i => i.item_name === input.value.trim());
+      if (!found || !row) return;
+      row.querySelector(".in-item-cat").value = found.category || "พัสดุวิชาการ";
+      if (!row.querySelector(".in-item-unit").value.trim() && found.unit) {
+        row.querySelector(".in-item-unit").value = found.unit;
+      }
+    }
+
+    function syncInRowPreview(input) {
+      const row = input.closest(".in-row");
+      const img = row?.querySelector(".in-item-preview");
+      if (img) img.src = input.value.trim() || DEFAULT_ITEM_IMAGE;
+    }
+
+    function handleInRowImageFile(input) {
+      const file = input?.files?.[0];
+      const row = input.closest(".in-row");
+      if (!file || !row) return;
+      const hint = row.querySelector(".in-item-hint");
+      const urlInput = row.querySelector(".in-item-img");
+      const preview = row.querySelector(".in-item-preview");
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+          urlInput.value = dataUrl;
+          preview.src = dataUrl;
           if (hint) {
             hint.textContent = dataUrl.length > 48000
               ? "คำเตือน: รูปยาวเกินขีดจำกัดเซลล์ชีต อาจบันทึกไม่สำเร็จ"
@@ -1238,36 +1335,59 @@
       document.getElementById("outRows").appendChild(div);
     }
 
-    function openStockInModal() { if (!isAdmin) return showToast("สิทธิ์แอดมินเท่านั้น", "error"); document.getElementById("inDate").valueAsDate = new Date(); syncStockInPreview("in"); document.getElementById("stockInModal").classList.remove("hidden"); }
+    function openStockInModal() {
+      if (!isAdmin) return showToast("สิทธิ์แอดมินเท่านั้น", "error");
+      document.getElementById("inDate").valueAsDate = new Date();
+      document.getElementById("inRows").innerHTML = "";
+      addInRow();
+      document.getElementById("stockInModal").classList.remove("hidden");
+    }
     function closeStockInModal() { document.getElementById("stockInModal").classList.add("hidden"); }
 
     async function submitStockIn(e) {
       e.preventDefault();
       if (!isAdmin) return;
-      const noteRed = document.getElementById("inNoteRed").value.trim();
-      const row = {
-        in_id: "IN-" + Date.now(),
-        date: document.getElementById("inDate").value,
-        receiver_name: document.getElementById("inReceiver").value.trim(),
-        item_name: document.getElementById("inName").value.trim(),
-        category: document.getElementById("inCategory").value,
-        qty_in: Number(document.getElementById("inQty").value),
-        unit: document.getElementById("inUnit").value.trim(),
-        note_red: noteRed,
-        image_url: document.getElementById("inImage").value.trim() || DEFAULT_ITEM_IMAGE
-      };
-      const existingItem = state.items.find(i => i.item_name === row.item_name);
-      const newItem = existingItem ? null : { item_name: row.item_name, category: row.category, unit: row.unit, note_red: noteRed, image_url: row.image_url };
-      if (existingItem && noteRed) existingItem.note_red = noteRed;
-      state.stockIn.push(row);
-      if (newItem) state.items.push(newItem);
+      const date = document.getElementById("inDate").value;
+      const receiver_name = document.getElementById("inReceiver").value.trim();
+      const rowEls = [...document.querySelectorAll(".in-row")];
+      const ts = Date.now();
+
+      const rows = rowEls.map((el, i) => {
+        const note_red = el.querySelector(".in-item-note").value.trim();
+        return {
+          in_id: `IN-${ts}-${i + 1}`,
+          date,
+          receiver_name,
+          item_name: el.querySelector(".in-item-name").value.trim(),
+          category: el.querySelector(".in-item-cat").value,
+          qty_in: Number(el.querySelector(".in-item-qty").value),
+          unit: el.querySelector(".in-item-unit").value.trim(),
+          note_red,
+          image_url: el.querySelector(".in-item-img").value.trim() || DEFAULT_ITEM_IMAGE
+        };
+      }).filter(r => r.item_name && r.qty_in > 0);
+
+      if (!rows.length) return showToast("กรุณาเพิ่มรายการที่รับเข้าอย่างน้อย 1 รายการ", "error");
+
+      rows.forEach(row => {
+        const existingItem = state.items.find(i => i.item_name === row.item_name);
+        if (existingItem) {
+          if (row.note_red) existingItem.note_red = row.note_red;
+          if (row.image_url) existingItem.image_url = row.image_url;
+          existingItem.category = row.category;
+          existingItem.unit = row.unit;
+        } else {
+          state.items.push({ item_name: row.item_name, category: row.category, unit: row.unit, note_red: row.note_red, image_url: row.image_url });
+        }
+        state.stockIn.push(row);
+      });
+
       e.target.reset();
-      syncStockInPreview("in");
-      document.getElementById("inImageHint").textContent = "รองรับการถ่ายรูปจากกล้องมือถือ หรือวางลิงก์รูปภาพ";
+      document.getElementById("inRows").innerHTML = "";
       closeStockInModal();
       refreshAll();
-      openSaveBanner("บันทึกการรับเข้าแล้ว", `บันทึก "${row.item_name}" จำนวน ${row.qty_in} ${row.unit} เรียบร้อยแล้ว`, true);
-      postToSheets({ action: "stockIn", row, newItem }).catch(err => {
+      openSaveBanner("บันทึกการรับเข้าแล้ว", `บันทึกจำนวน ${rows.length} รายการ เรียบร้อยแล้ว`, true);
+      postToSheets({ action: "stockInBatch", rows }).catch(err => {
         console.error(err);
         showToast("บันทึกในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
       });
