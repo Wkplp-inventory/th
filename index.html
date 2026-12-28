@@ -130,32 +130,6 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 no-print">
 
-    <!-- แถบสถานะหน้าปัจจุบัน -->
-    <div id="pageStatusBar" class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 flex-wrap">
-        <span id="pageStatusDot" class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span>
-        <span class="text-xs sm:text-sm font-semibold text-slate-500">สถานะหน้าปัจจุบัน:</span>
-        <span id="pageStatusBadge" class="text-sm sm:text-base font-bold px-3.5 py-1 rounded-full bg-blue-100 text-blue-900 border border-blue-200">
-          หน้าแรก
-        </span>
-        <span id="pageStatusDesc" class="text-xs sm:text-sm text-slate-600">เลือกเมนูหลัก 4 ด้านเพื่อเข้าใช้งาน</span>
-      </div>
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button type="button" data-nav="items" onclick="switchTab('items')" class="nav-pill text-xs sm:text-sm px-3 py-1.5 rounded-lg font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-blue-50">
-          1. รายการพัสดุ
-        </button>
-        <button type="button" data-nav="stockin" onclick="openAdminTab('stockin')" class="nav-pill text-xs sm:text-sm px-3 py-1.5 rounded-lg font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50">
-          2. รับเข้า
-        </button>
-        <button type="button" data-nav="stockout" onclick="openAdminTab('stockout')" class="nav-pill text-xs sm:text-sm px-3 py-1.5 rounded-lg font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50">
-          3. การเบิก
-        </button>
-        <button type="button" data-nav="summary" onclick="openAdminTab('summary')" class="nav-pill text-xs sm:text-sm px-3 py-1.5 rounded-lg font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50">
-          4. หน้าสรุป
-        </button>
-      </div>
-    </div>
-
     <!-- หน้าแรก -->
     <section id="tab-home" class="min-h-[68vh] flex items-center justify-center py-6">
       <div class="w-full max-w-3xl mx-auto space-y-6">
@@ -557,6 +531,19 @@
           <span class="font-bold text-amber-950">ข้อสังเกตและข้อเสนอแนะเชิงบริหาร:</span>
           <span id="sumReportRecommendation" class="ml-1"></span>
         </div>
+
+        <div class="grid grid-cols-2 gap-8 pt-3 text-center text-sm text-slate-800 break-inside-avoid">
+          <div class="space-y-1">
+            <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
+            <p>(นางสาวนภาพร มณีกรรณ์)</p>
+            <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
+          </div>
+          <div class="space-y-1">
+            <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
+            <p>(นายมงคล กัยวิกัยโกศล)</p>
+            <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
+          </div>
+        </div>
       </div>
 
       <!-- หน้า 2 -->
@@ -632,12 +619,12 @@
         <div class="grid grid-cols-2 gap-8 pt-5 text-center text-sm text-slate-800 break-inside-avoid">
           <div class="space-y-1">
             <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
-            <p>(......................................................)</p>
+            <p>(นางสาวนภาพร มณีกรรณ์)</p>
             <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
           </div>
           <div class="space-y-1">
             <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
-            <p>(......................................................)</p>
+            <p>(นายมงคล กัยวิกัยโกศล)</p>
             <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
           </div>
         </div>
@@ -683,12 +670,12 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 text-center text-sm text-slate-800 break-inside-avoid">
         <div class="space-y-1">
           <p>ลงชื่อ......................................................ผู้จัดทำรายงาน</p>
-          <p>(......................................................)</p>
+          <p>(นางสาวนภาพร มณีกรรณ์)</p>
           <p class="text-xs text-slate-600">เจ้าหน้าที่งานพัสดุ กลุ่มงานบริหารงานวิชาการ</p>
         </div>
         <div class="space-y-1">
           <p>ลงชื่อ......................................................ผู้อนุมัติ</p>
-          <p>(......................................................)</p>
+          <p>(นายมงคล กัยวิกัยโกศล)</p>
           <p class="text-xs text-slate-600">หัวหน้ากลุ่มงานบริหารงานวิชาการ</p>
         </div>
       </div>
@@ -761,49 +748,12 @@
       "พัสดุในชั้นเรียน": "bg-emerald-100 text-emerald-800 border border-emerald-200",
       "พัสดุที่ใช้จัดทำสื่อการเรียนการสอน": "bg-purple-100 text-purple-800 border border-purple-200"
     };
-    const PAGE_META = {
-      home: {
-        label: "หน้าแรก",
-        desc: "เลือกเมนูหลัก 4 ด้านเพื่อเข้าใช้งาน",
-        dot: "bg-blue-600",
-        badge: "bg-blue-100 text-blue-900 border border-blue-200",
-        activePill: "bg-blue-600 text-white border-blue-600"
-      },
-      items: {
-        label: "1/4 • รายการพัสดุ",
-        desc: "ดูยอดคงเหลือและค้นหารายการพัสดุทั้งหมด",
-        dot: "bg-sky-600",
-        badge: "bg-sky-100 text-sky-900 border border-sky-200",
-        activePill: "bg-sky-600 text-white border-sky-600"
-      },
-      stockin: {
-        label: "2/4 • รับเข้า",
-        desc: "บันทึกรับเข้าพัสดุ ลายเซ็น และค้นหาประวัติรับเข้า",
-        dot: "bg-emerald-600",
-        badge: "bg-emerald-100 text-emerald-900 border border-emerald-200",
-        activePill: "bg-emerald-600 text-white border-emerald-600"
-      },
-      stockout: {
-        label: "3/4 • การเบิก",
-        desc: "บันทึกการเบิกพัสดุ ค้นหาประวัติ และพิมพ์รายงานแนวนอน",
-        dot: "bg-amber-500",
-        badge: "bg-amber-100 text-amber-950 border border-amber-300",
-        activePill: "bg-amber-500 text-white border-amber-500"
-      },
-      summary: {
-        label: "4/4 • หน้าสรุป",
-        desc: "แดชบอร์ดสรุปภาพรวม กราฟ และพิมพ์รายงาน 2 หน้า",
-        dot: "bg-indigo-600",
-        badge: "bg-indigo-100 text-indigo-900 border border-indigo-200",
-        activePill: "bg-indigo-600 text-white border-indigo-600"
-      }
-    };
     const MONTH_NAMES = {
       "01":"มกราคม","02":"กุมภาพันธ์","03":"มีนาคม","04":"เมษายน","05":"พฤษภาคม","06":"มิถุนายน",
       "07":"กรกฎาคม","08":"สิงหาคม","09":"กันยายน","10":"ตุลาคม","11":"พฤศจิกายน","12":"ธันวาคม"
     };
 
-    let isAdmin = false, charts = {}, isDrawing = false, hasSignature = false, balanceLookup = new Map(), currentTab = "home";
+    let isAdmin = false, charts = {}, isDrawing = false, hasSignature = false, balanceLookup = new Map();
     let state = {
       items: [
         { item_name: "กระดาษ A4 (80 แกรม)", category: "พัสดุวิชาการ", unit: "รีม", note_red: "เหลือเฉพาะล็อตสุดท้าย", image_url: DEFAULT_ITEM_IMAGE },
@@ -821,26 +771,6 @@
       ],
       users: [...REQUESTER_PRESETS]
     };
-
-    function updatePageStatus(tab) {
-      currentTab = tab;
-      const meta = PAGE_META[tab] || PAGE_META.home;
-      const dot = document.getElementById("pageStatusDot");
-      const badge = document.getElementById("pageStatusBadge");
-      const desc = document.getElementById("pageStatusDesc");
-      if (dot) dot.className = `w-3 h-3 rounded-full shrink-0 ${meta.dot}`;
-      if (badge) {
-        badge.textContent = meta.label;
-        badge.className = `text-sm sm:text-base font-bold px-3.5 py-1 rounded-full ${meta.badge}`;
-      }
-      if (desc) desc.textContent = meta.desc;
-      document.querySelectorAll(".nav-pill").forEach(btn => {
-        const isActive = btn.dataset.nav === tab;
-        btn.className = isActive
-          ? `nav-pill text-xs sm:text-sm px-3 py-1.5 rounded-lg font-bold border shadow-sm ${meta.activePill}`
-          : "nav-pill text-xs sm:text-sm px-3 py-1.5 rounded-lg font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100";
-      });
-    }
 
     function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
     function escapeAttr(s) { return escapeHtml(s); }
@@ -1395,11 +1325,7 @@
     }
 
     function refreshAll() { populateDatalists(); renderItems(); renderStockIn(); renderStockOut(); if (isAdmin) renderSummary(); }
-    function switchTab(tab) {
-      ["home","items","stockin","stockout","summary"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
-      updatePageStatus(tab);
-      if (tab === "summary" && isAdmin) renderSummary();
-    }
+    function switchTab(tab) { ["home","items","stockin","stockout","summary"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab)); if (tab === "summary" && isAdmin) renderSummary(); }
     function openAdminTab(tab) { switchTab(tab); if (!isAdmin) toggleAdminModal(); }
     function toggleAdminModal() { document.getElementById("adminModal").classList.toggle("hidden"); }
     function loginAdmin() {
@@ -1416,12 +1342,11 @@
         document.getElementById("lock-" + t).classList.toggle("hidden", isAdmin);
         document.getElementById("panel-" + t).classList.toggle("hidden", !isAdmin);
       });
-      updatePageStatus(currentTab);
       refreshAll();
     }
 
     isAdmin = sessionStorage.getItem("acad_admin") === "1";
-    initSignatureCanvas(); initThaiDateControls(); addOutRow(); updatePageStatus("home"); applyRoleUI();
+    initSignatureCanvas(); initThaiDateControls(); addOutRow(); applyRoleUI();
   </script>
 </body>
 </html>
