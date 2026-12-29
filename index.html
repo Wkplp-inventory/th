@@ -1154,7 +1154,9 @@
               </div>
               <div class="p-3 w-full space-y-1">
                 <div class="text-sm font-bold truncate">${escapeHtml(item.item_name)}</div>
-                <div class="text-xs text-slate-500">คงเหลือ ${item.balance} ${escapeHtml(item.unit || "")}</div>
+                <div class="mt-1.5 inline-flex items-center rounded-lg px-2.5 py-1 text-base sm:text-lg font-extrabold ${item.balance <= 0 ? 'bg-red-600 text-white' : item.balance <= 5 ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600 text-white'}">
+  คงเหลือ ${item.balance} ${escapeHtml(item.unit || "")}
+</div>
                 ${item.note_red ? `<div class="text-xs text-rose-600 font-semibold truncate">${escapeHtml(item.note_red)}</div>` : ""}
               </div>
             </button>`).join("")}</div>
