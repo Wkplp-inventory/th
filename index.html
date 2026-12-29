@@ -1117,18 +1117,32 @@
       target.querySelector(".out-unit").value = getItemUnit(name);
     }
 
-    function computeBalances() {
+        function computeBalances() {
+      const norm = (v) => String(v || "").trim().replace(/\s+/g, " ");
       const map = new Map();
-      state.items.forEach(i => map.set(i.item_name, { ...i, inQty: 0, outQty: 0 }));
+
+      state.items.forEach(i => {
+        const key = norm(i.item_name);
+        if (!key) return;
+        map.set(key, { ...i, item_name: norm(i.item_name), inQty: 0, outQty: 0 });
+      });
+
       state.stockIn.forEach(r => {
-        const e = map.get(r.item_name);
+        const key = norm(r.item_name);
+        const e = map.get(key);
         if (e) {
           e.inQty += Number(r.qty_in || 0);
           if (r.image_url) e.image_url = r.image_url;
           if (r.note_red) e.note_red = r.note_red;
         }
       });
-      state.stockOut.forEach(r => { const e = map.get(r.item_name); if (e) e.outQty += Number(r.qty_out || 0); });
+
+      state.stockOut.forEach(r => {
+        const key = norm(r.item_name);
+        const e = map.get(key);
+        if (e) e.outQty += Number(r.qty_out || 0);
+      });
+
       const list = [...map.values()].map(x => ({ ...x, balance: x.inQty - x.outQty }));
       balanceLookup = new Map(list.map(x => [x.item_name, x]));
       return list;
@@ -1252,30 +1266,57 @@
     }
     function closeEditStockInModal() { document.getElementById("editStockInModal").classList.add("hidden"); }
 
-    async function submitEditStockIn(e) {
+        async function submitEditStockIn(e) {
       e.preventDefault();
       if (!isAdmin) return;
       const inId = document.getElementById("editInId").value;
       const idx = state.stockIn.findIndex(x => String(x.in_id) === String(inId));
       if (idx === -1) return;
+
+      const oldRow = state.stockIn[idx];
+      const oldName = String(oldRow.item_name || "").trim();
+      const newName = document.getElementById("editInName").value.trim();
+
       const updated = {
-        ...state.stockIn[idx],
+        ...oldRow,
         date: document.getElementById("editInDate").value,
         receiver_name: document.getElementById("editInReceiver").value.trim(),
-        item_name: document.getElementById("editInName").value.trim(),
+        item_name: newName,
         category: document.getElementById("editInCategory").value,
         qty_in: Number(document.getElementById("editInQty").value),
         unit: document.getElementById("editInUnit").value.trim(),
         note_red: document.getElementById("editInNoteRed").value.trim(),
         image_url: document.getElementById("editInImage").value.trim() || DEFAULT_ITEM_IMAGE
       };
+
       state.stockIn[idx] = updated;
-      const itemObj = state.items.find(i => i.item_name === updated.item_name);
-      if (itemObj) { itemObj.note_red = updated.note_red; itemObj.image_url = updated.image_url; itemObj.category = updated.category; itemObj.unit = updated.unit; }
+
+      // อัปเดตชื่อในรายการพัสดุ (items) และประวัติการเบิก (stockOut) ให้ตรงกัน
+      if (oldName && newName && oldName !== newName) {
+        const oldItem = state.items.find(i => String(i.item_name || "").trim() === oldName);
+        const newItem = state.items.find(i => String(i.item_name || "").trim() === newName);
+        if (oldItem && !newItem) {
+          oldItem.item_name = newName;
+        }
+        state.stockOut.forEach(r => {
+          if (String(r.item_name || "").trim() === oldName) {
+            r.item_name = newName;
+          }
+        });
+      }
+
+      const itemObj = state.items.find(i => String(i.item_name || "").trim() === newName);
+      if (itemObj) {
+        itemObj.note_red = updated.note_red;
+        itemObj.image_url = updated.image_url;
+        itemObj.category = updated.category;
+        itemObj.unit = updated.unit;
+      }
+
       closeEditStockInModal();
       refreshAll();
       openSaveBanner("แก้ไขข้อมูลแล้ว", "อัปเดตรายการรับเข้าและซิงก์ Google Sheets เรียบร้อยแล้ว", true);
-      postToSheets({ action: "updateStockIn", row: updated }).catch(err => {
+      postToSheets({ action: "updateStockIn", old_item_name: oldName, row: updated }).catch(err => {
         console.error(err);
         showToast("อัปเดตในหน้าเว็บแล้ว แต่ส่งไป Google Sheets ไม่สำเร็จ", "error");
       });
